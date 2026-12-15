@@ -223,6 +223,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <button class="btn del" id="s-remove">Entfernen</button>
     </div>
 
+    <h4>Datensicherung</h4>
+    <p class="hint">Sichert alle Kassenbücher samt Belegfotos in einer Datei. Beim Einspielen werden vorhandene Daten ergänzt, nichts wird gelöscht.</p>
+    <div class="acts">
+      <button class="btn" id="s-backup">Sicherung speichern</button>
+      <label class="btn">Sicherung einspielen<input type="file" accept=".json,application/json" id="s-restore" hidden></label>
+    </div>
     <h4>Google Drive</h4>
     <label class="f" for="s-cid">OAuth Client-ID</label>
     <input type="text" id="s-cid" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off">
@@ -239,7 +245,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 (function(){
 'use strict';
 // Optional: Client-ID hier einmal eintragen, dann müssen die Mitglieder sie nicht eingeben.
-const DEFAULT_CLIENT_ID = '849292007473-lo0c3dab2s7g295m3dnlsptil34frng6.apps.googleusercontent.com';
+const DEFAULT_CLIENT_ID = '';
 
 const $ = s => document.querySelector(s);
 const LS = 'kassenbuch_v2', LC = 'kassenbuch_cfg', API = 'https://www.googleapis.com/drive/v3';
@@ -798,6 +804,83 @@ $('#perm-list').onclick = async ev => {
     msg(r.ok ? 'Zugriff entzogen.' : 'Entziehen fehlgeschlagen (Fehler ' + r.status + ').');
   } catch(e){ msg('Entziehen fehlgeschlagen: ' + e.message); }
   loadPerms();
+};
+
+/* ---------- Datensicherung ---------- */
+const blobToDataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
+function dataUrlToBlob(u){
+  const [h, d] = u.split(',');
+  const mime = (h.match(/:(.*?);/) || [])[1] || 'image/jpeg';
+  const bin = atob(d), a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], {type:mime});
+}
+
+async function buildBackup(){
+  const books = [];
+  for (const b of store.books){
+    const belege = {};
+    for (const e of b.entries){
+      if (e.deleted || !e.beleg) continue;
+      try { const bl = await idbGet(e.beleg.key); if (bl) belege[e.beleg.key] = await blobToDataUrl(bl); } catch(x){}
+    }
+    const {canEdit, canShare, ...rest} = b;
+    books.push({...rest, belege});
+  }
+  return JSON.stringify({app:'kassenbuch', version:1, created:new Date().toISOString(), books});
+}
+
+// Ergänzt vorhandene Daten, löscht nichts. Pro Buchung gewinnt die zuletzt geänderte Fassung.
+async function restoreBackup(text){
+  let d;
+  try { d = JSON.parse(text); } catch(e){ throw new Error('Die Datei ist keine gültige Sicherung.'); }
+  if (!d || d.app !== 'kassenbuch' || !Array.isArray(d.books)) throw new Error('Die Datei ist keine Kassenbuch-Sicherung.');
+  const blank = store.books.length === 1 && !store.books[0].entries.length && !store.books[0].fileId ? store.books[0] : null;
+  let nb = 0, ne = 0;
+  for (const rb of d.books){
+    if (!rb || !rb.id || !Array.isArray(rb.entries)) continue;
+    let b = store.books.find(x => x.id === rb.id);
+    if (!b){
+      b = mkBook(rb.name || 'Kassenbuch');
+      b.id = rb.id; b.fileId = rb.fileId || null; b.folderId = rb.folderId || null;
+      b.nameUpdated = rb.nameUpdated || 0; if (rb.meta) b.meta = rb.meta;
+      store.books.push(b); nb++;
+    }
+    const m = new Map(b.entries.map(e => [e.id, e]));
+    for (const e of rb.entries){
+      if (!e || !e.id) continue;
+      const l = m.get(e.id);
+      if (!l || (e.updated || 0) > (l.updated || 0)){ m.set(e.id, e); ne++; }
+    }
+    b.entries = [...m.values()];
+    if (((rb.meta && rb.meta.updated) || 0) > b.meta.updated) b.meta = rb.meta;
+    if ((rb.nameUpdated || 0) > b.nameUpdated){ b.name = rb.name; b.nameUpdated = rb.nameUpdated; }
+    for (const [k, u] of Object.entries(rb.belege || {})){
+      try { if (!(await idbGet(k))) await idbPut(k, dataUrlToBlob(u)); } catch(x){}
+    }
+  }
+  if (blank && nb > 0) store.books = store.books.filter(x => x !== blank);
+  if (!store.books.find(x => x.id === store.current)) store.current = store.books[0].id;
+  save();
+  return nb + ' neue(s) Kassenbuch und ' + ne + ' Buchungen übernommen.';
+}
+
+$('#s-restore').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  msg('Sicherung wird eingespielt …');
+  try { msg(await restoreBackup(await f.text())); } catch(e){ msg(e.message); }
+};
+
+$('#s-backup').onclick = async () => {
+  msg('Sicherung wird erstellt …');
+  try {
+    const blob = new Blob([await buildBackup()], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'kassenbuch-sicherung-' + today() + '.json';
+    a.click();
+    msg('Sicherung gespeichert.');
+  } catch(e){ msg('Sicherung fehlgeschlagen: ' + e.message); }
 };
 
 /* ---------- Start ---------- */
