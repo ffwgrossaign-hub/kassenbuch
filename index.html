@@ -88,6 +88,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .btn.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
 .btn.del{color:var(--bad);flex:0 0 auto}
 .hint{font-size:13px;color:var(--muted);margin:6px 0}
+details{border-top:1px solid var(--line);padding:2px 0}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+details p{margin:0 0 10px;font-size:14px}
+.dlg a{color:var(--accent);font-weight:600}
 .perm{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
 .perm span{flex:1;overflow-wrap:anywhere}
 .perm small{color:var(--muted)}
@@ -112,6 +116,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <small id="sync-state">Nur lokal gespeichert</small>
   </div>
   <button class="hbtn" id="b-sync" hidden>Sync</button>
+  <button class="hbtn" id="b-help" aria-label="Hilfe" style="padding:6px 12px">?</button>
   <button class="hbtn" id="b-set">Menü</button>
 </header>
 
@@ -182,6 +187,33 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   </div>
 </dialog>
 
+<dialog id="dlgHelp">
+  <div class="dlg">
+    <h3>Hilfe</h3>
+    <details open><summary>Buchung erfassen</summary>
+      <p>Tippe unten rechts auf <b>+ Buchung</b>. Wähle Einnahme oder Ausgabe, das Konto (Barkasse oder Girokonto) und den Status. Gib Datum, Betrag und Beschreibung ein und tippe auf <b>Speichern</b>.</p></details>
+    <details><summary>Buchung ändern oder löschen</summary>
+      <p>Tippe bei der Buchung auf <b>Bearbeiten</b>. Dort änderst du alle Angaben oder entfernst die Buchung mit <b>Löschen</b>. Ein Tipp auf die Zeile selbst ändert nichts.</p></details>
+    <details><summary>Vorgemerkt oder erledigt</summary>
+      <p><b>Vorgemerkt</b> sind geplante Buchungen, bei denen noch kein Geld geflossen ist. Sie erscheinen gestrichelt und zählen nicht zum Saldo. Setze den Status auf <b>Erledigt</b>, sobald die Buchung erfolgt ist.</p></details>
+    <details><summary>Belegfoto anhängen</summary>
+      <p>Tippe in der Buchung auf <b>Foto aufnehmen / wählen</b> und wähle Kamera oder Galerie. In der Liste zeigt der Chip <b>Beleg</b> das Foto an.</p></details>
+    <details><summary>Abgleich</summary>
+      <p>Unter der Liste steht der Abgleich je Konto. Trage den <b>Anfangsbestand</b> und den <b>vorhandenen Bestand</b> ein, also gezähltes Bargeld bzw. den Kontostand laut Auszug. Die App zeigt „Stimmt“ oder die Differenz. Die Summenprobe prüft, dass Barkasse und Girokonto zusammen zu allen Buchungen passen.</p></details>
+    <details><summary>Mehrere Kassenbücher</summary>
+      <p>Tippe oben auf den Namen des Kassenbuchs, um zu wechseln oder ein neues anzulegen. Jedes Buch hat eigene Buchungen und Bestände.</p></details>
+    <details><summary>Zugriff und Synchronisierung</summary>
+      <p>Die Daten werden über Google Drive auf alle Geräte abgeglichen, automatisch etwa jede Minute und kurz nach jeder Buchung. Meldet die Kopfzeile einen Fehler, tippe auf <b>Sync</b>.</p>
+      <p>Weitere Personen lädst du unter <b>Menü</b> mit ihrer Google-E-Mail-Adresse ein, entweder mit <b>Bearbeiten</b> oder mit <b>Nur lesen</b>. Dort kannst du den Zugriff auch wieder entziehen.</p></details>
+    <details><summary>App auf dem Startbildschirm</summary>
+      <p>Öffne die Adresse in Chrome, tippe oben rechts auf das Menü (drei Punkte) und dann auf <b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b>.</p></details>
+    <details><summary>Sichern und exportieren</summary>
+      <p>Unter <b>Menü</b> speicherst du eine <b>Sicherung</b> aller Kassenbücher samt Fotos und spielst sie bei Bedarf wieder ein. Mit <b>CSV exportieren</b> erhältst du die Buchungen des aktuellen Buchs für Excel.</p></details>
+    <p class="hint" id="help-contact" hidden>Fragen oder Probleme? Wende dich an<br><span id="help-name"></span><br><a id="help-mail"></a></p>
+    <div class="acts"><button class="btn" id="help-close">Schließen</button></div>
+  </div>
+</dialog>
+
 <dialog id="dlgImg">
   <div class="dlg">
     <h3>Beleg</h3>
@@ -248,11 +280,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 (function(){
 'use strict';
 // Optional: Client-ID hier einmal eintragen, dann müssen die Mitglieder sie nicht eingeben.
-const DEFAULT_CLIENT_ID = '849292007473-lo0c3dab2s7g295m3dnlsptil34frng6.apps.googleusercontent.com';
+const DEFAULT_CLIENT_ID = '';
 
 const $ = s => document.querySelector(s);
 const LS = 'kassenbuch_v2', LC = 'kassenbuch_cfg', API = 'https://www.googleapis.com/drive/v3';
 const PREFIX = 'kassenbuchapp-';
+// Kontakt für die Hilfe. Ist CONTACT_MAIL leer, wird die Zeile ausgeblendet.
+const CONTACT_NAME = 'FFW Großaign e.V. / Herr Xaver Brandl';
+const CONTACT_MAIL = 'info@ffw-grossaign.de';
 const ACC = {kasse:'Barkasse', giro:'Girokonto'};
 const eur = new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
 const money = c => eur.format(c/100);
@@ -883,6 +918,19 @@ $('#s-backup').onclick = async () => {
     msg('Sicherung gespeichert.');
   } catch(e){ msg('Sicherung fehlgeschlagen: ' + e.message); }
 };
+
+/* ---------- Hilfe ---------- */
+const helpOpen = () => {
+  const c = $('#help-contact');
+  if (CONTACT_MAIL){
+    const a = $('#help-mail');
+    a.href = 'mailto:' + CONTACT_MAIL + '?subject=' + encodeURIComponent('Kassenbuch FFW Großaign');
+    a.textContent = CONTACT_MAIL; $('#help-name').textContent = CONTACT_NAME; c.hidden = false;
+  } else c.hidden = true;
+  $('#dlgHelp').showModal();
+};
+$('#b-help').onclick = helpOpen;
+$('#help-close').onclick = () => $('#dlgHelp').close();
 
 /* ---------- Start ---------- */
 persist(); render(); updateSyncUi();
