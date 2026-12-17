@@ -41,7 +41,7 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .filter{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 8px;color:var(--muted);font-size:14px}
 .filter select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .list{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.row{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start}
+.row{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
 .row:last-child{border-bottom:0}
 .row .l{flex:1;min-width:0}
 .row .t{font-weight:600;overflow-wrap:anywhere}
@@ -52,6 +52,9 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .chip{border:0;background:var(--chip);border-radius:99px;padding:3px 10px;font-size:12px;cursor:pointer;color:var(--ink)}
 .chip.open{background:transparent;border:1px dashed var(--warn);color:var(--warn)}
 .row.isopen .a{opacity:.65}
+.r{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+span.chip{cursor:default}
+.editbtn{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
 .empty{padding:28px 16px;text-align:center;color:var(--muted)}
 h2{font-size:17px;margin:22px 2px 8px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
@@ -245,7 +248,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 (function(){
 'use strict';
 // Optional: Client-ID hier einmal eintragen, dann müssen die Mitglieder sie nicht eingeben.
-const DEFAULT_CLIENT_ID = '849292007473-lo0c3dab2s7g295m3dnlsptil34frng6.apps.googleusercontent.com';
+const DEFAULT_CLIENT_ID = '';
 
 const $ = s => document.querySelector(s);
 const LS = 'kassenbuch_v2', LC = 'kassenbuch_cfg', API = 'https://www.googleapis.com/drive/v3';
@@ -330,12 +333,15 @@ function render(){
           <div class="t">${esc(e.text || '(ohne Beschreibung)')}</div>
           <div class="d">${fmtDate(e.date)}</div>
           <div class="chips">
-            <button class="chip" data-act="acc" aria-label="Konto wechseln">${ACC[e.account]}</button>
-            <button class="chip ${e.status==='open'?'open':''}" data-act="stat" aria-label="Status wechseln">${e.status==='open'?'Vorgemerkt':'Erledigt'}</button>
+            <span class="chip">${ACC[e.account]}</span>
+            <span class="chip ${e.status==='open'?'open':''}">${e.status==='open'?'Vorgemerkt':'Erledigt'}</span>
             ${e.beleg?'<button class="chip" data-act="beleg" aria-label="Beleg ansehen">Beleg</button>':''}
           </div>
         </div>
-        <div class="a num ${e.type==='in'?'in':''}">${e.type==='in'?'+':'−'}${money(e.amount)}</div>
+        <div class="r">
+          <div class="a num ${e.type==='in'?'in':''}">${e.type==='in'?'+':'−'}${money(e.amount)}</div>
+          ${ro ? '' : '<button class="editbtn" data-act="edit" aria-label="Buchung bearbeiten">Bearbeiten</button>'}
+        </div>
       </div>`).join('');
   }
   renderRecon(b, live);
@@ -510,19 +516,14 @@ $('#f-del').onclick = delEntry;
 $('#tabs').onclick = ev => { const t = ev.target.closest('button'); if (t){ acc = t.dataset.acc; render(); } };
 $('#statfilter').onchange = ev => { stat = ev.target.value; render(); };
 
+// Änderungen sind nur über den Button „Bearbeiten“ möglich, ein Tipp auf die Zeile oder die Chips ändert nichts.
 $('#list').onclick = ev => {
-  const row = ev.target.closest('.row'); if (!row) return;
+  const act = ev.target.closest('[data-act]'); if (!act) return;
+  const row = act.closest('.row'); if (!row) return;
   const b = cur();
   const e = b.entries.find(x => x.id===row.dataset.id);
-  const act = ev.target.closest('[data-act]');
-  if (act && act.dataset.act==='beleg'){ showBeleg(e.beleg); return; }
-  if (b.canEdit === false) return;
-  if (act){
-    if (act.dataset.act==='stat') e.status = e.status==='open' ? 'done' : 'open';
-    else e.account = e.account==='kasse' ? 'giro' : 'kasse';
-    e.updated = Date.now();
-    save();
-  } else openEdit(e.id);
+  if (act.dataset.act==='beleg'){ showBeleg(e.beleg); return; }
+  if (act.dataset.act==='edit' && b.canEdit !== false) openEdit(e.id);
 };
 
 $('#recon').onchange = ev => {
