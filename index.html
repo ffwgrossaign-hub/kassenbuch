@@ -96,6 +96,19 @@ details p{margin:0 0 10px;font-size:14px}
 .perm span{flex:1;overflow-wrap:anywhere}
 .perm small{color:var(--muted)}
 .perm button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:4px 8px;color:var(--bad);cursor:pointer}
+.srch{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:10px}
+.srch summary{padding:11px 0}
+.srch input,.srch select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.srch label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+.srch .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.srch .acts{margin:12px 0 14px}
+.frow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.frow span{flex:1}
+.frow button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:5px 9px;cursor:pointer;font-size:13px;color:var(--ink)}
+.logline{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
+.logline small{color:var(--muted)}
+#beleg-imgs img{width:100%;border-radius:8px;display:block;margin-bottom:8px}
+#count{flex:1;padding-right:8px}
 .ro .chip:not([data-act=beleg]){pointer-events:none}
 [hidden]{display:none!important}
 label.btn{display:flex;align-items:center;justify-content:center;text-align:center}
@@ -131,6 +144,27 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div class="big num" id="hero-val">0,00 €</div>
     <div class="sub num" id="hero-sub"></div>
   </div>
+  <details class="srch" id="srch">
+    <summary>Suchen und filtern<span id="srch-n"></span></summary>
+    <label for="q-text">Suchbegriff (Text, Betrag, Datum, Konto)</label>
+    <input type="search" id="q-text" autocomplete="off">
+    <div class="two">
+      <div><label for="q-from">Von Datum</label><input type="date" id="q-from"></div>
+      <div><label for="q-to">Bis Datum</label><input type="date" id="q-to"></div>
+    </div>
+    <div class="two">
+      <div><label for="q-min">Betrag ab (Euro)</label><input type="text" id="q-min" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="q-max">Betrag bis (Euro)</label><input type="text" id="q-max" inputmode="decimal" autocomplete="off"></div>
+    </div>
+    <label for="q-type">Art</label>
+    <select id="q-type">
+      <option value="all">Alle</option>
+      <option value="in">Einnahmen</option>
+      <option value="out">Ausgaben</option>
+      <option value="transfer">Umbuchungen</option>
+    </select>
+    <div class="acts"><button class="btn" id="q-reset">Filter zurücksetzen</button></div>
+  </details>
   <div class="filter">
     <span id="count"></span>
     <select id="statfilter" aria-label="Status filtern">
@@ -155,12 +189,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div class="seg">
       <label><input type="radio" name="type" value="in"><span>Einnahme</span></label>
       <label><input type="radio" name="type" value="out"><span>Ausgabe</span></label>
+      <label><input type="radio" name="type" value="transfer"><span>Umbuchung</span></label>
     </div>
-    <label class="f">Konto</label>
+    <label class="f" id="konto-label">Konto</label>
     <div class="seg">
       <label><input type="radio" name="account" value="kasse"><span>Barkasse</span></label>
       <label><input type="radio" name="account" value="giro"><span>Girokonto</span></label>
     </div>
+    <p class="hint" id="to-hint" hidden></p>
     <label class="f">Status</label>
     <div class="seg">
       <label><input type="radio" name="status" value="open"><span>Vorgemerkt</span></label>
@@ -172,13 +208,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <input type="text" id="f-amt" inputmode="decimal" placeholder="0,00" autocomplete="off">
     <label class="f" for="f-text">Beschreibung</label>
     <input type="text" id="f-text" placeholder="z. B. Getränke Übung" autocomplete="off">
-    <label class="f">Beleg (Foto)</label>
-    <div class="acts" style="margin-top:0">
-      <label class="btn" id="beleg-pick">Foto aufnehmen / wählen<input type="file" accept="image/*" id="f-photo" hidden></label>
-      <button class="btn" id="beleg-view" hidden>Ansehen</button>
-      <button class="btn del" id="beleg-del" hidden>Entfernen</button>
+    <label class="f">Belege (Fotos)</label>
+    <div id="beleg-list"></div>
+    <div class="acts" style="margin-top:8px">
+      <label class="btn" id="beleg-pick">Foto hinzufügen<input type="file" accept="image/*" id="f-photo" multiple hidden></label>
     </div>
+    <div class="acts"><button class="btn pri" id="beleg-apply" hidden>Erkannte Werte übernehmen</button></div>
     <p class="hint" id="beleg-msg"></p>
+    <details id="f-log" hidden><summary>Verlauf dieser Buchung</summary><div id="f-log-list"></div></details>
     <div class="acts">
       <button class="btn del" id="f-del">Löschen</button>
       <button class="btn" id="f-cancel">Abbrechen</button>
@@ -196,8 +233,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <p>Tippe bei der Buchung auf <b>Bearbeiten</b>. Dort änderst du alle Angaben oder entfernst die Buchung mit <b>Löschen</b>. Ein Tipp auf die Zeile selbst ändert nichts.</p></details>
     <details><summary>Vorgemerkt oder erledigt</summary>
       <p><b>Vorgemerkt</b> sind geplante Buchungen, bei denen noch kein Geld geflossen ist. Sie erscheinen gestrichelt und zählen nicht zum Saldo. Setze den Status auf <b>Erledigt</b>, sobald die Buchung erfolgt ist.</p></details>
-    <details><summary>Belegfoto anhängen</summary>
-      <p>Tippe in der Buchung auf <b>Foto aufnehmen / wählen</b> und wähle Kamera oder Galerie. In der Liste zeigt der Chip <b>Beleg</b> das Foto an.</p></details>
+    <details><summary>Umbuchung (Einzahlung, Abhebung)</summary>
+      <p>Wähle bei <b>Art</b> den Punkt <b>Umbuchung</b> und bei <b>Von Konto</b> das Konto, aus dem das Geld kommt. Das andere Konto bekommt den Betrag automatisch gutgeschrieben. Umbuchungen zählen nicht als Einnahme oder Ausgabe, die Salden beider Konten stimmen aber.</p></details>
+    <details><summary>Belegfotos anhängen</summary>
+      <p>Tippe in der Buchung auf <b>Foto hinzufügen</b> und wähle Kamera oder Galerie. Du kannst mehrere Fotos anhängen, zum Beispiel für zweiseitige Rechnungen. Mit <b>Ansehen</b> prüfst du ein Foto, mit <b>Entfernen</b> löst du es. In der Liste zeigt der Chip <b>Beleg</b> alle Fotos an.</p>
+      <p>Mit <b>Auslesen</b> erkennt die App Betrag und Datum und schlägt sie dir vor. Die Werte musst du immer prüfen, besonders bei verblassten Kassenbons.</p></details>
+    <details><summary>Suchen und filtern</summary>
+      <p>Tippe über der Liste auf <b>Suchen und filtern</b>. Du kannst nach Text, Betrag, Datum und Konto suchen und nach Zeitraum, Betrag, Art und Status eingrenzen. Bei aktivem Filter zeigt die App die Summe der Treffer.</p></details>
+    <details><summary>Änderungsprotokoll</summary>
+      <p>Die App merkt sich, wer eine Buchung angelegt, geändert oder gelöscht hat, und was sich geändert hat. Unter <b>Menü</b> trägst du dazu deinen Namen ein. Den Verlauf einer Buchung findest du in der Buchung, alle Einträge unter <b>Menü</b> bei <b>Änderungsprotokoll</b>.</p></details>
+    <details><summary>Jahresbericht als PDF</summary>
+      <p>Unter <b>Menü</b> tippst du auf <b>Jahresbericht (PDF)</b>, wählst Jahr und Konto und tippst auf <b>PDF erstellen</b>. Der Bericht enthält die Kassenstände, die Buchungsliste mit Nummern und Felder für die Unterschriften. Auf Wunsch hängt die App alle Belegfotos an, jeweils mit der Buchungsnummer. Dafür braucht die App beim ersten Mal Internet.</p></details>
     <details><summary>Abgleich</summary>
       <p>Unter der Liste steht der Abgleich je Konto. Trage den <b>Anfangsbestand</b> und den <b>vorhandenen Bestand</b> ein, also gezähltes Bargeld bzw. den Kontostand laut Auszug. Die App zeigt „Stimmt“ oder die Differenz. Die Summenprobe prüft, dass Barkasse und Girokonto zusammen zu allen Buchungen passen.</p></details>
     <details><summary>Mehrere Kassenbücher</summary>
@@ -217,9 +263,39 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <dialog id="dlgImg">
   <div class="dlg">
     <h3>Beleg</h3>
-    <img id="beleg-img" alt="Belegfoto">
+    <div id="beleg-imgs"></div>
     <p class="hint" id="img-msg" role="status"></p>
     <div class="acts"><button class="btn" id="img-close">Schließen</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgLog">
+  <div class="dlg">
+    <h3>Änderungsprotokoll</h3>
+    <p class="hint" id="log-name"></p>
+    <div id="log-list"></div>
+    <div class="acts"><button class="btn" id="log-close">Schließen</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgReport">
+  <div class="dlg">
+    <h3>Jahresbericht (PDF)</h3>
+    <label class="f" for="r-year">Jahr</label>
+    <select id="r-year" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)"></select>
+    <label class="f" for="r-acc">Konto</label>
+    <select id="r-acc" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)">
+      <option value="all">Barkasse und Girokonto</option>
+      <option value="kasse">Nur Barkasse</option>
+      <option value="giro">Nur Girokonto</option>
+    </select>
+    <label class="f" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="r-fotos" checked> Alle Belegfotos hinten anhängen</label>
+    <p class="hint">Der Bericht enthält Kassenstand, Einnahmen, Ausgaben, Umbuchungen, die Buchungsliste mit Nummern und Felder für die Unterschriften. Die Belegfotos folgen als Seiten mit der Buchungsnummer. Mit vielen Fotos wird die Datei groß.</p>
+    <p class="hint" id="r-msg" role="status"></p>
+    <div class="acts">
+      <button class="btn" id="r-close">Schließen</button>
+      <button class="btn pri" id="r-go">PDF erstellen</button>
+    </div>
   </div>
 </dialog>
 
@@ -239,6 +315,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <dialog id="dlg2">
   <div class="dlg">
     <h3>Menü</h3>
+    <label class="f" for="s-user">Dein Name (erscheint im Änderungsprotokoll)</label>
+    <input type="text" id="s-user" autocomplete="name">
     <h4 id="m-bookhead">Dieses Kassenbuch</h4>
     <label class="f" for="s-name">Name</label>
     <input type="text" id="s-name" autocomplete="off">
@@ -253,6 +331,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <label><input type="radio" name="prole" value="reader"><span>Nur lesen</span></label>
     </div>
     <div class="acts"><button class="btn" id="s-share">Einladen</button></div>
+    <div class="acts">
+      <button class="btn" id="s-log">Änderungsprotokoll</button>
+      <button class="btn" id="s-report">Jahresbericht (PDF)</button>
+    </div>
     <div class="acts">
       <button class="btn" id="s-csv">CSV exportieren</button>
       <button class="btn del" id="s-remove">Entfernen</button>
@@ -280,7 +362,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 (function(){
 'use strict';
 // Optional: Client-ID hier einmal eintragen, dann müssen die Mitglieder sie nicht eingeben.
-const DEFAULT_CLIENT_ID = '849292007473-lo0c3dab2s7g295m3dnlsptil34frng6.apps.googleusercontent.com';
+const DEFAULT_CLIENT_ID = '';
 
 const $ = s => document.querySelector(s);
 const LS = 'kassenbuch_v2', LC = 'kassenbuch_cfg', API = 'https://www.googleapis.com/drive/v3';
@@ -312,6 +394,7 @@ function loadStore(){
   return s;
 }
 let store = loadStore();
+store.books.forEach(b => b.entries.forEach(normEntry));
 let cfg = safeParse(LC, {hidden:[]});
 cfg.hidden = cfg.hidden || [];
 let acc = 'all', stat = 'all', editId = null;
@@ -328,12 +411,81 @@ const parseAmt = s => {
 };
 const amtInput = c => c == null ? '' : (c/100).toFixed(2).replace('.',',');
 
+const other = a => a === 'kasse' ? 'giro' : 'kasse';
+const bel = e => e.belege || [];
+const TYPES = {in:'Einnahme', out:'Ausgabe', transfer:'Umbuchung'};
+const involves = (e, a) => e.account === a || (e.type === 'transfer' && other(e.account) === a);
+const fmtTs = t => new Date(t).toLocaleString('de-DE', {dateStyle:'short', timeStyle:'short'});
+
+// Alte Buchungen hatten ein einzelnes Foto (beleg), jetzt gibt es eine Liste (belege) und ein Protokoll (log).
+function normEntry(e){
+  if (e.beleg !== undefined){ if (e.beleg && !e.belege) e.belege = [e.beleg]; delete e.beleg; }
+  if (!Array.isArray(e.belege)) e.belege = [];
+  if (!Array.isArray(e.log)) e.log = [];
+  return e;
+}
+
+// Wirkung einer Buchung auf die Konten. Eine Umbuchung belastet das Quellkonto und schreibt dem anderen gut.
+function lines(e){
+  if (e.type === 'transfer') return [{acc:e.account, dir:'out', tr:true}, {acc:other(e.account), dir:'in', tr:true}];
+  return [{acc:e.account, dir:e.type, tr:false}];
+}
+
+// Änderungsprotokoll
+const who = () => cfg.userName || 'unbekannt';
+function stamp(e, w){
+  if (!Array.isArray(e.log)) e.log = [];
+  e.log.push({t:Date.now(), by:who(), w});
+  if (e.log.length > 60) e.log = e.log.slice(-60);
+}
+function mergeLogs(a, b){
+  const m = new Map();
+  for (const x of [...(a || []), ...(b || [])]) m.set(x.t + '|' + x.by + '|' + x.w, x);
+  return [...m.values()].sort((p, q) => p.t - q.t).slice(-60);
+}
+function describe(e){
+  return TYPES[e.type] + ' ' + money(e.amount) + ', ' + ACC[e.account] + (e.type==='transfer' ? ' → ' + ACC[other(e.account)] : '') +
+    ', ' + (e.status==='open' ? 'vorgemerkt' : 'erledigt') + (e.text ? ', „' + e.text + '“' : '');
+}
+function diffText(o, n){
+  const p = [], st = x => x==='open' ? 'Vorgemerkt' : 'Erledigt';
+  if (o.type !== n.type) p.push('Art: ' + TYPES[o.type] + ' → ' + TYPES[n.type]);
+  if (o.account !== n.account) p.push('Konto: ' + ACC[o.account] + ' → ' + ACC[n.account]);
+  if (o.status !== n.status) p.push('Status: ' + st(o.status) + ' → ' + st(n.status));
+  if (o.date !== n.date) p.push('Datum: ' + fmtDate(o.date) + ' → ' + fmtDate(n.date));
+  if (o.amount !== n.amount) p.push('Betrag: ' + money(o.amount) + ' → ' + money(n.amount));
+  if ((o.text || '') !== (n.text || '')) p.push('Text: „' + (o.text || '') + '“ → „' + (n.text || '') + '“');
+  if (bel(o).map(x => x.key).join() !== n.belege.map(x => x.key).join()) p.push('Fotos: ' + bel(o).length + ' → ' + n.belege.length);
+  return p.join('; ');
+}
+
+// Suche und Filter
+const F = {q:'', from:'', to:'', type:'all', min:null, max:null};
+const filtersActive = () => !!(F.q || F.from || F.to || F.type !== 'all' || F.min != null || F.max != null || stat !== 'all');
+function matchFilter(e){
+  if (F.type !== 'all' && e.type !== F.type) return false;
+  if (F.from && e.date < F.from) return false;
+  if (F.to && e.date > F.to) return false;
+  if (F.min != null && e.amount < F.min) return false;
+  if (F.max != null && e.amount > F.max) return false;
+  if (F.q){
+    const hay = [e.text, fmtDate(e.date), amtInput(e.amount), ACC[e.account], e.type==='transfer' ? ACC[other(e.account)] : '', TYPES[e.type]].join(' ').toLowerCase();
+    if (!F.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+  }
+  return true;
+}
+
 /* ---------- Anzeige ---------- */
-function totals(list){
-  const t = {inDone:0,outDone:0,inOpen:0,outOpen:0};
-  for (const e of list) t[(e.type==='in'?'in':'out') + (e.status==='done'?'Done':'Open')] += e.amount;
+function totals(list, a){
+  const t = {inDone:0,outDone:0,inOpen:0,outOpen:0,trInDone:0,trOutDone:0,trInOpen:0,trOutOpen:0};
+  for (const e of list) for (const l of lines(e)){
+    if (a && l.acc !== a) continue;
+    t[(l.tr ? 'tr' + (l.dir==='in' ? 'In' : 'Out') : l.dir) + (e.status==='done' ? 'Done' : 'Open')] += e.amount;
+  }
   return t;
 }
+const netDone = t => t.inDone - t.outDone + t.trInDone - t.trOutDone;
+const netOpen = t => t.inOpen - t.outOpen + t.trInOpen - t.trOutOpen;
 
 function render(){
   const b = cur();
@@ -343,41 +495,55 @@ function render(){
   $('#book-name').textContent = b.name;
   document.title = b.name + ' – Kassenbuch';
   const live = b.entries.filter(e => !e.deleted);
-  const byAcc = live.filter(e => acc==='all' || e.account===acc);
-  const shown = byAcc.filter(e => stat==='all' || e.status===stat)
+  const byAcc = live.filter(e => acc==='all' || involves(e, acc));
+  const shown = byAcc.filter(e => (stat==='all' || e.status===stat) && matchFilter(e))
     .sort((x,y) => (y.date||'').localeCompare(x.date||'') || y.updated - x.updated);
 
   document.querySelectorAll('#tabs button').forEach(t => t.setAttribute('aria-pressed', t.dataset.acc===acc));
 
-  const t = totals(byAcc);
+  const t = totals(live, acc==='all' ? null : acc);
   const startSum = acc==='all' ? b.meta.start.kasse + b.meta.start.giro : b.meta.start[acc];
-  const saldo = startSum + t.inDone - t.outDone;
-  const open = t.inOpen - t.outOpen;
+  const saldo = startSum + netDone(t);
+  const open = netOpen(t);
   $('#hero-val').textContent = money(saldo);
   $('#hero-val').className = 'big num ' + (saldo<0?'neg':'');
   $('#hero-sub').textContent = (open ? 'Mit Vorgemerktem: ' + money(saldo+open) : 'Keine offenen Vormerkungen') + (ro ? ' · Nur Lesezugriff' : '');
-  $('#count').textContent = shown.length + (shown.length===1?' Buchung':' Buchungen');
+  let ctext = shown.length + (shown.length===1 ? ' Buchung' : ' Buchungen');
+  if (filtersActive()){
+    let si = 0, so = 0;
+    for (const e of shown){ if (e.type==='in') si += e.amount; else if (e.type==='out') so += e.amount; }
+    ctext += ' · Einnahmen ' + money(si) + ' · Ausgaben ' + money(so);
+  }
+  $('#count').textContent = ctext;
+  $('#srch-n').textContent = filtersActive() ? ' (aktiv)' : '';
 
   const L = $('#list');
   if (!shown.length){
     L.innerHTML = '<div class="empty">Noch keine Buchungen.<br>Tippe auf „+ Buchung“, um die erste zu erfassen.</div>';
   } else {
-    L.innerHTML = shown.map(e => `
+    L.innerHTML = shown.map(e => {
+      const tr = e.type === 'transfer', n = bel(e).length;
+      let sign, cls = '';
+      if (tr) sign = acc==='all' ? '⇄ ' : (acc===e.account ? '−' : '+');
+      else { sign = e.type==='in' ? '+' : '−'; cls = e.type==='in' ? 'in' : ''; }
+      const konto = tr ? 'Umbuchung: ' + ACC[e.account] + ' → ' + ACC[other(e.account)] : ACC[e.account];
+      return `
       <div class="row ${e.status==='open'?'isopen':''}" data-id="${e.id}">
         <div class="l">
-          <div class="t">${esc(e.text || '(ohne Beschreibung)')}</div>
+          <div class="t">${esc(e.text || (tr ? 'Umbuchung' : '(ohne Beschreibung)'))}</div>
           <div class="d">${fmtDate(e.date)}</div>
           <div class="chips">
-            <span class="chip">${ACC[e.account]}</span>
+            <span class="chip">${konto}</span>
             <span class="chip ${e.status==='open'?'open':''}">${e.status==='open'?'Vorgemerkt':'Erledigt'}</span>
-            ${e.beleg?'<button class="chip" data-act="beleg" aria-label="Beleg ansehen">Beleg</button>':''}
+            ${n ? `<button class="chip" data-act="beleg" aria-label="Belege ansehen">Beleg${n>1 ? ' (' + n + ')' : ''}</button>` : ''}
           </div>
         </div>
         <div class="r">
-          <div class="a num ${e.type==='in'?'in':''}">${e.type==='in'?'+':'−'}${money(e.amount)}</div>
+          <div class="a num ${cls}">${sign}${money(e.amount)}</div>
           ${ro ? '' : '<button class="editbtn" data-act="edit" aria-label="Buchung bearbeiten">Bearbeiten</button>'}
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
   }
   renderRecon(b, live);
 }
@@ -387,10 +553,10 @@ function renderRecon(b, live){
   let html = '', sumSoll = 0, sumIst = 0, allSet = true;
   const ro = b.canEdit === false;
   for (const k of keys){
-    const t = totals(live.filter(e => e.account===k));
+    const t = totals(live, k);
     const start = b.meta.start[k];
-    const soll = start + t.inDone - t.outDone;
-    const erw = soll + t.inOpen - t.outOpen;
+    const soll = start + netDone(t);
+    const erw = soll + netOpen(t);
     const ist = b.meta.actual[k];
     sumSoll += soll;
     if (ist==null) allSet = false; else sumIst += ist;
@@ -406,15 +572,16 @@ function renderRecon(b, live){
       <tr><td>Anfangsbestand</td><td><input class="mini" data-k="${k}" data-f="start" ${ro?'disabled':''} inputmode="decimal" value="${amtInput(start)}" aria-label="Anfangsbestand ${ACC[k]}"></td></tr>
       <tr><td>Einnahmen erledigt</td><td class="in">+${money(t.inDone)}</td></tr>
       <tr><td>Ausgaben erledigt</td><td>−${money(t.outDone)}</td></tr>
+      ${(t.trInDone || t.trOutDone) ? '<tr><td>Umbuchungen (netto)</td><td>' + (t.trInDone - t.trOutDone < 0 ? '−' : '+') + money(Math.abs(t.trInDone - t.trOutDone)) + '</td></tr>' : ''}
       <tr class="sum"><td>Saldo erledigt</td><td>${money(soll)}</td></tr>
-      <tr><td>Vorgemerkt (netto)</td><td>${money(t.inOpen - t.outOpen)}</td></tr>
+      <tr><td>Vorgemerkt (netto)</td><td>${money(netOpen(t))}</td></tr>
       <tr><td>Saldo inkl. Vorgemerktem</td><td>${money(erw)}</td></tr>
       <tr><td>Vorhandener Bestand</td><td><input class="mini" data-k="${k}" data-f="actual" ${ro?'disabled':''} inputmode="decimal" placeholder="0,00" value="${amtInput(ist)}" aria-label="Vorhandener Bestand ${ACC[k]}"></td></tr>
     </table>${res}</div>`;
   }
   if (keys.length > 1){
-    const t = totals(live);
-    const all = b.meta.start.kasse + b.meta.start.giro + t.inDone - t.outDone;
+    const t = totals(live, null);
+    const all = b.meta.start.kasse + b.meta.start.giro + netDone(t);
     const ok = all === sumSoll;
     let res;
     if (allSet){
@@ -432,7 +599,7 @@ function renderRecon(b, live){
 }
 
 /* ---------- Belegfotos ---------- */
-let editBeleg = null, pendingBlob = null, imgUrl = null;
+let editFotos = [], imgUrls = [];
 const idb = new Promise((res, rej) => {
   try {
     const r = indexedDB.open('kassenbuch_belege', 1);
@@ -448,71 +615,96 @@ function compress(file){
   return new Promise((res, rej) => {
     const img = new Image(), u = URL.createObjectURL(file);
     img.onload = () => {
-      const sc = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const sc = Math.min(1, 2000 / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(u);
-      c.toBlob(b => b ? res(b) : rej(new Error('Foto konnte nicht verarbeitet werden.')), 'image/jpeg', 0.78);
+      c.toBlob(b => b ? res(b) : rej(new Error('Foto konnte nicht verarbeitet werden.')), 'image/jpeg', 0.8);
     };
     img.onerror = () => rej(new Error('Foto konnte nicht gelesen werden.'));
     img.src = u;
   });
 }
 
-function updateBelegUi(){
+function renderFotos(text){
   const b = cur(), legacy = !!(b.fileId && !b.folderId);
   $('#beleg-pick').hidden = legacy;
-  $('#beleg-view').hidden = !editBeleg;
-  $('#beleg-del').hidden = !editBeleg;
-  $('#beleg-msg').textContent = legacy
-    ? 'Für dieses ältere Kassenbuch sind keine Belegfotos möglich. Bitte ein neues Kassenbuch anlegen.'
-    : editBeleg ? (pendingBlob ? 'Foto ausgewählt, es wird beim Speichern übernommen.' : 'Beleg ist angehängt.')
-    : 'Tipp: Foto direkt mit der Kamera aufnehmen.';
+  $('#beleg-list').innerHTML = editFotos.map((f, i) =>
+    `<div class="frow"><span>Foto ${i + 1}${f.blob ? ' (neu)' : ''}</span><button data-f="view" data-i="${i}">Ansehen</button><button data-f="ocr" data-i="${i}">Auslesen</button><button data-f="del" data-i="${i}">Entfernen</button></div>`).join('');
+  $('#beleg-msg').textContent = text !== undefined ? text
+    : legacy ? 'Für dieses ältere Kassenbuch sind keine Belegfotos möglich. Bitte ein neues Kassenbuch anlegen.'
+    : editFotos.some(f => f.blob) ? 'Neue Fotos werden beim Speichern übernommen.'
+    : editFotos.length ? '' : 'Tipp: Fotos direkt mit der Kamera aufnehmen. Mehrere sind möglich.';
 }
 
-async function showBeleg(bel, direct){
-  const m = $('#img-msg'), im = $('#beleg-img');
-  m.textContent = ''; im.removeAttribute('src'); $('#dlgImg').showModal();
-  try {
-    let blob = direct || await idbGet(bel.key).catch(() => null);
-    if (!blob && bel.fileId){
-      m.textContent = 'Wird aus Google Drive geladen …';
-      const H = {Authorization: 'Bearer ' + await getToken(false)};
-      const r = await fetch(`${API}/files/${bel.fileId}?alt=media`, {headers:H});
-      if (!r.ok) throw new Error('Drive-Fehler ' + r.status);
-      blob = await r.blob();
-      idbPut(bel.key, blob).catch(() => {});
-    }
-    if (!blob){ m.textContent = 'Das Foto ist noch nicht in Google Drive. Es erscheint nach dem nächsten Sync des Geräts, das es aufgenommen hat.'; return; }
-    if (imgUrl) URL.revokeObjectURL(imgUrl);
-    imgUrl = URL.createObjectURL(blob); im.src = imgUrl; m.textContent = '';
-  } catch(e){ m.textContent = 'Foto nicht verfügbar: ' + e.message + ' (ggf. „Sync“ tippen und erneut versuchen)'; }
+async function showBelege(list){
+  const box = $('#beleg-imgs'), m = $('#img-msg');
+  imgUrls.forEach(u => URL.revokeObjectURL(u)); imgUrls = [];
+  box.innerHTML = ''; m.textContent = ''; $('#dlgImg').showModal();
+  let missing = 0, err = '';
+  for (let i = 0; i < list.length; i++){
+    const f = list[i];
+    try {
+      let blob = f.blob || await idbGet(f.key).catch(() => null);
+      if (!blob && f.fileId){
+        m.textContent = 'Wird aus Google Drive geladen …';
+        const H = {Authorization: 'Bearer ' + await getToken(false)};
+        const r = await fetch(`${API}/files/${f.fileId}?alt=media`, {headers:H});
+        if (!r.ok) throw new Error('Drive-Fehler ' + r.status);
+        blob = await r.blob(); idbPut(f.key, blob).catch(() => {});
+      }
+      if (!blob){ missing++; continue; }
+      const u = URL.createObjectURL(blob); imgUrls.push(u);
+      const im = document.createElement('img'); im.src = u; im.alt = 'Belegfoto ' + (i + 1);
+      box.appendChild(im);
+    } catch(e){ err = e.message; }
+  }
+  m.textContent = err ? 'Nicht alle Fotos verfügbar: ' + err + ' (ggf. „Sync“ tippen und erneut versuchen)'
+    : missing ? 'Einzelne Fotos sind noch nicht in Google Drive. Sie erscheinen nach dem nächsten Sync des Geräts, das sie aufgenommen hat.' : '';
 }
 
 $('#f-photo').onchange = async ev => {
-  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
-  $('#beleg-msg').textContent = 'Foto wird verarbeitet …';
-  try { pendingBlob = await compress(f); editBeleg = {key: uid(), fileId: null}; }
-  catch(e){ $('#beleg-msg').textContent = e.message; return; }
-  updateBelegUi();
+  const files = [...ev.target.files]; ev.target.value = ''; if (!files.length) return;
+  renderFotos('Foto wird verarbeitet …');
+  try { for (const f of files) editFotos.push({key: uid(), fileId: null, blob: await compress(f)}); renderFotos(); }
+  catch(e){ renderFotos(e.message); }
 };
-$('#beleg-view').onclick = () => showBeleg(editBeleg, pendingBlob);
-$('#beleg-del').onclick = () => { editBeleg = null; pendingBlob = null; updateBelegUi(); };
+$('#beleg-list').onclick = ev => {
+  const bt = ev.target.closest('button[data-f]'); if (!bt) return;
+  const i = +bt.dataset.i, f = editFotos[i]; if (!f) return;
+  if (bt.dataset.f === 'view') showBelege([f]);
+  else if (bt.dataset.f === 'del'){ editFotos.splice(i, 1); renderFotos(); }
+  else runOcr(i);
+};
 $('#img-close').onclick = () => $('#dlgImg').close();
-$('#dlgImg').onclose = () => { if (imgUrl){ URL.revokeObjectURL(imgUrl); imgUrl = null; } };
+$('#dlgImg').onclose = () => { imgUrls.forEach(u => URL.revokeObjectURL(u)); imgUrls = []; };
 
 /* ---------- Buchungen ---------- */
 const setRadio = (n, v) => document.querySelector(`input[name=${n}][value=${v}]`).checked = true;
 const getRadio = n => document.querySelector(`input[name=${n}]:checked`).value;
 
+function updateTypeUi(){
+  const tr = getRadio('type') === 'transfer';
+  $('#konto-label').textContent = tr ? 'Von Konto' : 'Konto';
+  $('#to-hint').hidden = !tr;
+  if (tr) $('#to-hint').textContent = 'Geht nach: ' + ACC[other(getRadio('account'))];
+}
+$('#dlg').addEventListener('change', ev => { if (ev.target.name === 'type' || ev.target.name === 'account') updateTypeUi(); });
+
+function logLine(x){ return `<div class="logline"><b>${esc(x.by || '?')}</b> · ${fmtTs(x.t)}<br>${esc(x.w)}</div>`; }
+
 function openEdit(id){
   const e = id ? cur().entries.find(x => x.id===id)
-    : {type:'out', account: acc==='giro'?'giro':'kasse', status:'done', date:today(), text:'', amount:null};
+    : {type:'out', account: acc==='giro'?'giro':'kasse', status:'done', date:today(), text:'', amount:null, belege:[], log:[]};
   editId = id || null;
   setRadio('type', e.type); setRadio('account', e.account); setRadio('status', e.status);
+  updateTypeUi();
   $('#f-date').value = e.date; $('#f-amt').value = amtInput(e.amount); $('#f-text').value = e.text;
-  editBeleg = e.beleg ? {...e.beleg} : null; pendingBlob = null; updateBelegUi();
+  editFotos = bel(e).map(x => ({...x})); ocrResult = null; $('#beleg-apply').hidden = true; renderFotos();
+  const log = id ? (e.log || []) : [];
+  $('#f-log').hidden = !log.length; $('#f-log').open = false;
+  $('#f-log-list').innerHTML = log.slice().reverse().map(logLine).join('');
   $('#f-del').hidden = !id;
   $('#dlg-title').textContent = id ? 'Buchung bearbeiten' : 'Neue Buchung';
   $('#dlg').showModal();
@@ -523,15 +715,26 @@ async function saveEntry(){
   if (!amount || amount < 0){ $('#f-amt').focus(); $('#f-amt').style.borderColor = 'var(--bad)'; return; }
   if (!$('#f-date').value){ $('#f-date').focus(); return; }
   $('#f-amt').style.borderColor = '';
-  if (pendingBlob && editBeleg){
-    try { await idbPut(editBeleg.key, pendingBlob); }
-    catch(e){ $('#beleg-msg').textContent = 'Foto konnte nicht auf dem Gerät gespeichert werden.'; return; }
+  for (const f of editFotos){
+    if (!f.blob) continue;
+    try { await idbPut(f.key, f.blob); }
+    catch(e){ renderFotos('Foto konnte nicht auf dem Gerät gespeichert werden.'); return; }
   }
   const data = {type:getRadio('type'), account:getRadio('account'), status:getRadio('status'),
-    date:$('#f-date').value, amount, text:$('#f-text').value.trim(), beleg:editBeleg, updated:Date.now()};
+    date:$('#f-date').value, amount, text:$('#f-text').value.trim(),
+    belege: editFotos.map(f => ({key:f.key, fileId:f.fileId}))};
   const b = cur();
-  if (editId) Object.assign(b.entries.find(x => x.id===editId), data);
-  else b.entries.push(Object.assign({id:uid(), deleted:false}, data));
+  if (editId){
+    const e = b.entries.find(x => x.id===editId);
+    const d = diffText(e, data);
+    if (!d){ $('#dlg').close(); return; }
+    Object.assign(e, data, {updated:Date.now()});
+    stamp(e, d);
+  } else {
+    const e = Object.assign({id:uid(), deleted:false, log:[]}, data, {updated:Date.now()});
+    stamp(e, 'Angelegt: ' + describe(e));
+    b.entries.push(e);
+  }
   $('#dlg').close();
   save();
 }
@@ -539,7 +742,7 @@ async function saveEntry(){
 function delEntry(){
   if (!confirm('Diese Buchung löschen?')) return;
   const e = cur().entries.find(x => x.id===editId);
-  e.deleted = true; e.updated = Date.now();
+  e.deleted = true; e.updated = Date.now(); stamp(e, 'Gelöscht');
   $('#dlg').close();
   save();
 }
@@ -550,6 +753,17 @@ $('#f-save').onclick = saveEntry;
 $('#f-del').onclick = delEntry;
 $('#tabs').onclick = ev => { const t = ev.target.closest('button'); if (t){ acc = t.dataset.acc; render(); } };
 $('#statfilter').onchange = ev => { stat = ev.target.value; render(); };
+const QIDS = ['q-text','q-from','q-to','q-min','q-max','q-type'];
+function readFilter(){
+  F.q = $('#q-text').value.trim(); F.from = $('#q-from').value; F.to = $('#q-to').value;
+  F.type = $('#q-type').value; F.min = parseAmt($('#q-min').value); F.max = parseAmt($('#q-max').value);
+  render();
+}
+QIDS.forEach(id => { $('#' + id).addEventListener('input', readFilter); $('#' + id).addEventListener('change', readFilter); });
+$('#q-reset').onclick = () => {
+  QIDS.forEach(id => { $('#' + id).value = id === 'q-type' ? 'all' : ''; });
+  stat = 'all'; $('#statfilter').value = 'all'; readFilter();
+};
 
 // Änderungen sind nur über den Button „Bearbeiten“ möglich, ein Tipp auf die Zeile oder die Chips ändert nichts.
 $('#list').onclick = ev => {
@@ -557,7 +771,7 @@ $('#list').onclick = ev => {
   const row = act.closest('.row'); if (!row) return;
   const b = cur();
   const e = b.entries.find(x => x.id===row.dataset.id);
-  if (act.dataset.act==='beleg'){ showBeleg(e.beleg); return; }
+  if (act.dataset.act==='beleg'){ showBelege(bel(e)); return; }
   if (act.dataset.act==='edit' && b.canEdit !== false) openEdit(e.id);
 };
 
@@ -598,7 +812,7 @@ const msg = t => { $('#s-msg').textContent = t; };
 $('#b-set').onclick = () => {
   const b = cur();
   $('#m-bookhead').textContent = 'Kassenbuch „' + b.name + '“';
-  $('#s-name').value = b.name; $('#s-mail').value = '';
+  $('#s-name').value = b.name; $('#s-mail').value = ''; $('#s-user').value = cfg.userName || '';
   $('#s-cid').value = cfg.clientId || DEFAULT_CLIENT_ID;
   msg(cfg.drive ? 'Mit Google Drive verbunden.' : 'Nicht mit Drive verbunden.');
   $('#s-rename').disabled = b.canEdit === false;
@@ -607,6 +821,7 @@ $('#b-set').onclick = () => {
   loadPerms();
 };
 $('#s-close').onclick = () => $('#dlg2').close();
+$('#s-user').onchange = () => { cfg.userName = $('#s-user').value.trim(); saveCfg(); msg('Name gespeichert.'); };
 $('#s-rename').onclick = () => {
   const n = $('#s-name').value.trim(); if (!n) return;
   const b = cur(); b.name = n; b.nameUpdated = Date.now();
@@ -627,10 +842,12 @@ $('#s-remove').onclick = () => {
 };
 $('#s-csv').onclick = () => {
   const b = cur();
-  const rows = [['Datum','Beschreibung','Art','Konto','Status','Betrag','Beleg']];
+  const rows = [['Datum','Beschreibung','Art','Konto','Status','Betrag','Belege']];
   b.entries.filter(e => !e.deleted).sort((x,y) => x.date.localeCompare(y.date)).forEach(e =>
-    rows.push([e.date, e.text, e.type==='in'?'Einnahme':'Ausgabe', ACC[e.account], e.status==='open'?'Vorgemerkt':'Erledigt',
-      (signed(e)/100).toFixed(2).replace('.',','), e.beleg ? 'Ja' : 'Nein']));
+    rows.push([e.date, e.text, TYPES[e.type],
+      e.type === 'transfer' ? ACC[e.account] + ' → ' + ACC[other(e.account)] : ACC[e.account],
+      e.status==='open'?'Vorgemerkt':'Erledigt',
+      ((e.type === 'transfer' ? e.amount : signed(e))/100).toFixed(2).replace('.',','), bel(e).length]));
   const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
@@ -682,7 +899,16 @@ function merge(b, remote){
   let localNewer = false;
   const rm = new Map((remote.entries || []).map(e => [e.id, e]));
   const m = new Map(b.entries.map(e => [e.id, e]));
-  for (const [id, e] of rm){ const l = m.get(id); if (!l || e.updated > l.updated) m.set(id, e); }
+  for (const [id, e] of rm){
+    normEntry(e);
+    const l = m.get(id);
+    if (!l){ m.set(id, e); continue; }
+    const win = e.updated > l.updated ? e : l;
+    const ml = mergeLogs(l.log, e.log);
+    if (ml.length > (e.log || []).length) localNewer = true;
+    win.log = ml;
+    m.set(id, win);
+  }
   for (const [id, l] of m){ const r = rm.get(id); if (!r || l.updated > r.updated) localNewer = true; }
   b.entries = [...m.values()];
   const rmu = (remote.meta && remote.meta.updated) || 0;
@@ -709,12 +935,15 @@ async function uploadBelege(b, H){
   if (!b.folderId || b.canEdit === false) return false;
   let any = false;
   for (const e of b.entries){
-    if (e.deleted || !e.beleg || e.beleg.fileId) continue;
-    let blob = null;
-    try { blob = await idbGet(e.beleg.key); } catch(x){}
-    if (!blob) continue;
-    e.beleg.fileId = await driveCreate(H, {name:'beleg-' + e.beleg.key + '.jpg', parents:[b.folderId]}, blob, 'image/jpeg');
-    e.updated = Date.now(); any = true;
+    if (e.deleted) continue;
+    for (const f of bel(e)){
+      if (f.fileId) continue;
+      let blob = null;
+      try { blob = await idbGet(f.key); } catch(x){}
+      if (!blob) continue;
+      f.fileId = await driveCreate(H, {name:'beleg-' + f.key + '.jpg', parents:[b.folderId]}, blob, 'image/jpeg');
+      e.updated = Date.now(); any = true;
+    }
   }
   return any;
 }
@@ -756,21 +985,32 @@ async function sync(interactive, only){
   setState('Synchronisiere …');
   try {
     const H = {Authorization: 'Bearer ' + await getToken(interactive)};
+    if (!cfg.userName){
+      try {
+        const ur = await fetch(API + '/about?fields=user(displayName,emailAddress)', {headers:H});
+        if (ur.ok){ const u = (await ur.json()).user || {}; cfg.userName = u.displayName || u.emailAddress || ''; saveCfg(); }
+      } catch(x){}
+    }
     const errors = [];
     if (!only){
       const q = "name contains '" + PREFIX.slice(0,-1) + "' and trashed=false";
       const r = await fetch(`${API}/files?fields=files(id,name,parents)&pageSize=100&q=${encodeURIComponent(q)}`, {headers:H});
       if (!r.ok) throw new Error('Drive-Fehler ' + r.status);
+      const blank = store.books.length === 1 && store.books[0].name === 'Kassenbuch' && !store.books[0].entries.length && !store.books[0].fileId ? store.books[0] : null;
+      let found = 0;
       for (const f of (await r.json()).files || []){
         if (!f.name.startsWith(PREFIX) || cfg.hidden.includes(f.id) || store.books.some(b => b.fileId===f.id)) continue;
         const c = await fetch(`${API}/files/${f.id}?alt=media`, {headers:H});
         if (!c.ok) continue;
         const d = await c.json();
         const nb = mkBook(d.name || 'Kassenbuch', d);
+        nb.entries.forEach(normEntry);
         nb.fileId = f.id; nb.nameUpdated = d.nameUpdated || 0;
         nb.folderId = d.folderId || (f.parents && f.parents[0]) || null;
-        store.books.push(nb);
+        store.books.push(nb); found++;
       }
+      // Ein leeres Standardbuch auf einem neuen Gerät wird durch die gefundenen Bücher ersetzt.
+      if (blank && found){ store.books = store.books.filter(x => x !== blank); store.current = store.books[0].id; }
     }
     for (const b of (only ? [only] : [...store.books])){
       try { await syncBook(b, H, !only); } catch(e){ errors.push(e.message); }
@@ -855,13 +1095,15 @@ function dataUrlToBlob(u){
 async function buildBackup(){
   const books = [];
   for (const b of store.books){
-    const belege = {};
+    const fotos = {};
     for (const e of b.entries){
-      if (e.deleted || !e.beleg) continue;
-      try { const bl = await idbGet(e.beleg.key); if (bl) belege[e.beleg.key] = await blobToDataUrl(bl); } catch(x){}
+      if (e.deleted) continue;
+      for (const f of bel(e)){
+        try { const bl = await idbGet(f.key); if (bl) fotos[f.key] = await blobToDataUrl(bl); } catch(x){}
+      }
     }
     const {canEdit, canShare, ...rest} = b;
-    books.push({...rest, belege});
+    books.push({...rest, fotos});
   }
   return JSON.stringify({app:'kassenbuch', version:1, created:new Date().toISOString(), books});
 }
@@ -885,13 +1127,20 @@ async function restoreBackup(text){
     const m = new Map(b.entries.map(e => [e.id, e]));
     for (const e of rb.entries){
       if (!e || !e.id) continue;
+      normEntry(e);
       const l = m.get(e.id);
-      if (!l || (e.updated || 0) > (l.updated || 0)){ m.set(e.id, e); ne++; }
+      if (!l){ m.set(e.id, e); ne++; }
+      else {
+        const win = (e.updated || 0) > (l.updated || 0) ? e : l;
+        win.log = mergeLogs(l.log, e.log);
+        if (win === e) ne++;
+        m.set(e.id, win);
+      }
     }
     b.entries = [...m.values()];
     if (((rb.meta && rb.meta.updated) || 0) > b.meta.updated) b.meta = rb.meta;
     if ((rb.nameUpdated || 0) > b.nameUpdated){ b.name = rb.name; b.nameUpdated = rb.nameUpdated; }
-    for (const [k, u] of Object.entries(rb.belege || {})){
+    for (const [k, u] of Object.entries(rb.fotos || rb.belege || {})){
       try { if (!(await idbGet(k))) await idbPut(k, dataUrlToBlob(u)); } catch(x){}
     }
   }
@@ -917,6 +1166,312 @@ $('#s-backup').onclick = async () => {
     a.click();
     msg('Sicherung gespeichert.');
   } catch(e){ msg('Sicherung fehlgeschlagen: ' + e.message); }
+};
+
+/* ---------- OCR (Texterkennung für Belege) ---------- */
+let ocrResult = null, ocrBusy = false;
+const TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+
+function loadTesseract(){
+  return new Promise((res, rej) => {
+    if (window.Tesseract) return res();
+    const sc = document.createElement('script');
+    sc.src = TESS_URL; sc.onload = res;
+    sc.onerror = () => rej(new Error('Die Texterkennung konnte nicht geladen werden (Internetverbindung?).'));
+    document.head.appendChild(sc);
+  });
+}
+
+function toCents(str){
+  const t = str.replace(/\s/g, '');
+  if (!/[.,]\d{2}$/.test(t)) return null;
+  const int = t.slice(0, -3).replace(/[.,]/g, '');
+  return parseInt(int || '0', 10) * 100 + parseInt(t.slice(-2), 10);
+}
+
+function parseReceipt(text){
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const amtRe = /\d{1,3}(?:[.\s]\d{3})*[,.]\d{2}(?!\d)|\d+[,.]\d{2}(?!\d)/g;
+  const skip = /gegeben|rückgeld|rueckgeld|wechselgeld|zurück|mwst|\bust\b|netto|steuer|%/i;
+  const key = /summe|gesamt|total|zu zahlen|endbetrag|zahlbetrag|betrag|brutto/i;
+  let keyBest = null, allBest = null;
+  for (const l of lines){
+    if (skip.test(l)) continue;
+    for (const x of (l.match(amtRe) || [])){
+      const c = toCents(x);
+      if (c == null || c <= 0) continue;
+      if (allBest == null || c > allBest) allBest = c;
+      if (key.test(l) && (keyBest == null || c > keyBest)) keyBest = c;
+    }
+  }
+  let date = null;
+  for (const m of text.matchAll(/(?<!\d)(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4}|\d{2})(?!\d)/g)){
+    const d = +m[1], mo = +m[2];
+    let y = +m[3]; if (m[3].length === 2) y += 2000;
+    if (d >= 1 && d <= 31 && mo >= 1 && mo <= 12 && y >= 2000 && y <= 2100){
+      date = y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0'); break;
+    }
+  }
+  const letters = l => (l.match(/[A-Za-zÄÖÜäöüß]/g) || []).length;
+  const nameLine = lines.find(l => letters(l) >= 4 && letters(l) / l.length > 0.6);
+  const name = nameLine ? nameLine.replace(/[^A-Za-zÄÖÜäöüß0-9 .&\-]/g, '').trim().slice(0, 40) : '';
+  return {amount: keyBest != null ? keyBest : allBest, amountSure: keyBest != null, date, name};
+}
+
+async function runOcr(i){
+  if (ocrBusy) return;
+  const f = editFotos[i]; if (!f) return;
+  const out = $('#beleg-msg');
+  let blob = f.blob;
+  if (!blob){ try { blob = await idbGet(f.key); } catch(e){} }
+  if (!blob){ out.textContent = 'Das Foto liegt nicht auf diesem Gerät und kann nicht ausgelesen werden.'; return; }
+  ocrBusy = true; $('#beleg-apply').hidden = true;
+  let worker = null;
+  try {
+    out.textContent = 'Texterkennung wird geladen … (beim ersten Mal einige MB)';
+    await loadTesseract();
+    worker = await window.Tesseract.createWorker('deu', 1, {
+      logger: m => { if (m.status === 'recognizing text') out.textContent = 'Beleg wird gelesen … ' + Math.round(m.progress * 100) + ' %'; }
+    });
+    const r = await worker.recognize(blob);
+    ocrResult = parseReceipt((r.data && r.data.text) || '');
+    const parts = [];
+    if (ocrResult.amount != null) parts.push('Betrag ' + money(ocrResult.amount) + (ocrResult.amountSure ? '' : ' (unsicher)'));
+    if (ocrResult.date) parts.push('Datum ' + fmtDate(ocrResult.date));
+    if (ocrResult.name) parts.push('Text „' + ocrResult.name + '“');
+    if (parts.length){
+      out.textContent = 'Erkannt: ' + parts.join(', ') + '. Bitte vor dem Übernehmen prüfen.';
+      $('#beleg-apply').hidden = false;
+    } else out.textContent = 'Es wurde nichts Verwertbares erkannt. Bitte die Werte von Hand eintragen.';
+  } catch(e){
+    out.textContent = 'Auslesen fehlgeschlagen: ' + e.message;
+  } finally {
+    if (worker){ try { await worker.terminate(); } catch(x){} }
+    ocrBusy = false;
+  }
+}
+
+$('#beleg-apply').onclick = () => {
+  if (!ocrResult) return;
+  if (ocrResult.amount != null) $('#f-amt').value = amtInput(ocrResult.amount);
+  if (ocrResult.date) $('#f-date').value = ocrResult.date;
+  if (ocrResult.name && !$('#f-text').value.trim()) $('#f-text').value = ocrResult.name;
+  $('#beleg-apply').hidden = true;
+  $('#beleg-msg').textContent = 'Werte übernommen. Bitte prüfen und speichern.';
+};
+
+/* ---------- Änderungsprotokoll ---------- */
+$('#s-log').onclick = () => {
+  const b = cur(), rows = [];
+  for (const e of b.entries) for (const x of (e.log || [])) rows.push({x, e});
+  rows.sort((p, q) => q.x.t - p.x.t);
+  $('#log-name').textContent = 'Kassenbuch „' + b.name + '“ · die letzten ' + Math.min(rows.length, 300) + ' Einträge';
+  $('#log-list').innerHTML = rows.slice(0, 300).map(({x, e}) =>
+    `<div class="logline"><b>${esc(x.by || '?')}</b> · ${fmtTs(x.t)}${e.deleted ? ' · gelöschte Buchung' : ''}<br><small>${esc(e.text || TYPES[e.type])} (${money(e.amount)})</small><br>${esc(x.w)}</div>`).join('')
+    || 'Noch keine Einträge. Das Protokoll beginnt mit der nächsten Änderung.';
+  $('#dlgLog').showModal();
+};
+$('#log-close').onclick = () => $('#dlgLog').close();
+
+/* ---------- Jahresbericht (PDF) ---------- */
+const PDFLIB_URL = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+function loadPdfLib(){
+  return new Promise((res, rej) => {
+    if (window.PDFLib) return res();
+    const sc = document.createElement('script');
+    sc.src = PDFLIB_URL; sc.onload = res;
+    sc.onerror = () => rej(new Error('Die PDF-Bibliothek konnte nicht geladen werden (Internetverbindung?).'));
+    document.head.appendChild(sc);
+  });
+}
+// Standardschrift des PDFs kennt nur westeuropäische Zeichen.
+const pdfSafe = t => String(t == null ? '' : t).replace(/→/g, '->').replace(/⇄/g, '<->').replace(/[−–—]/g, '-')
+  .replace(/[„“”]/g, '"').replace(/[’‘]/g, "'").replace(/[^\x20-\x7E\xA0-\xFF€]/g, '?');
+const pdfMoney = c => (c/100).toLocaleString('de-DE', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' €';
+
+// Verkleinert ein Foto für das PDF und liefert JPEG-Bytes.
+async function jpegBytes(blob, maxDim){
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Foto nicht lesbar')); i.src = url; });
+    const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const out = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.72));
+    return {bytes: new Uint8Array(await out.arrayBuffer()), w: c.width, h: c.height};
+  } finally { URL.revokeObjectURL(url); }
+}
+
+async function fotoBlob(f){
+  let blob = null;
+  try { blob = await idbGet(f.key); } catch(e){}
+  if (!blob && f.fileId){
+    try {
+      const H = {Authorization: 'Bearer ' + await getToken(false)};
+      const r = await fetch(`${API}/files/${f.fileId}?alt=media`, {headers:H});
+      if (r.ok){ blob = await r.blob(); idbPut(f.key, blob).catch(() => {}); }
+    } catch(e){}
+  }
+  return blob;
+}
+
+async function generateReport(opt, progress){
+  await loadPdfLib();
+  const {PDFDocument, StandardFonts, rgb} = window.PDFLib;
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const b = cur(), W = 595.28, H = 841.89, M = 42, XR = W - M;
+  const keys = opt.acc === 'all' ? ['kasse', 'giro'] : [opt.acc];
+  const live = b.entries.filter(e => !e.deleted);
+  const y0 = opt.year + '-01-01', y1 = opt.year + '-12-31';
+  const rowsAll = live.filter(e => e.date >= y0 && e.date <= y1 && (opt.acc === 'all' || involves(e, opt.acc)))
+    .sort((p, q) => p.date.localeCompare(q.date) || (p.updated || 0) - (q.updated || 0));
+  let page, y;
+  const newPage = () => { page = doc.addPage([W, H]); y = H - M; };
+  const put = (t, x, size = 10, f = font) => page.drawText(pdfSafe(t), {x, y, size, font:f});
+  const putR = (t, xr, size = 10, f = font) => { const s = pdfSafe(t); page.drawText(s, {x: xr - f.widthOfTextAtSize(s, size), y, size, font:f}); };
+  const wrap = (t, maxW, size = 10, f = font) => {
+    const out = []; let cur_ = '';
+    for (const w of pdfSafe(t).split(/\s+/)){
+      let word = w;
+      while (f.widthOfTextAtSize(word, size) > maxW && word.length > 1){
+        let k = word.length; while (k > 1 && f.widthOfTextAtSize(word.slice(0, k), size) > maxW) k--;
+        if (cur_){ out.push(cur_); cur_ = ''; }
+        out.push(word.slice(0, k)); word = word.slice(k);
+      }
+      const test = cur_ ? cur_ + ' ' + word : word;
+      if (f.widthOfTextAtSize(test, size) <= maxW) cur_ = test; else { out.push(cur_); cur_ = word; }
+    }
+    if (cur_) out.push(cur_);
+    return out.length ? out : [''];
+  };
+  const hr = () => page.drawLine({start:{x:M, y:y + 3}, end:{x:XR, y:y + 3}, thickness:0.5, color:rgb(0.6, 0.6, 0.6)});
+
+  // Seite 1: Kopf und Kassenstände
+  newPage();
+  put('Kassenbericht ' + opt.year, M, 20, bold); y -= 22;
+  put('Freiwillige Feuerwehr Großaign', M, 11); y -= 15;
+  put('Kassenbuch: ' + b.name, M, 11); y -= 15;
+  put('Erstellt am ' + fmtDate(today()), M, 9); y -= 26;
+
+  const block = (title, rows) => {
+    put(title, M, 12, bold); y -= 6; hr(); y -= 14;
+    for (const [label, val, strong] of rows){ put(label, M + 4, 10, strong ? bold : font); putR(val, XR, 10, strong ? bold : font); y -= 14; }
+    y -= 12;
+  };
+  const sums = {open:0, end:0, opening:0, inn:0, out:0, tr:0};
+  for (const k of keys){
+    const before = totals(live.filter(e => e.date < y0), k);
+    const t = totals(rowsAll, k);
+    const opening = b.meta.start[k] + netDone(before);
+    const trNet = t.trInDone - t.trOutDone;
+    const end = opening + netDone(t);
+    sums.opening += opening; sums.inn += t.inDone; sums.out += t.outDone; sums.tr += trNet; sums.end += end; sums.open += netOpen(t);
+    const rows = [
+      ['Anfangsbestand am 01.01.' + opt.year, pdfMoney(opening)],
+      ['Einnahmen (erledigt)', '+ ' + pdfMoney(t.inDone)],
+      ['Ausgaben (erledigt)', '- ' + pdfMoney(t.outDone)],
+      ['Umbuchungen (netto)', (trNet < 0 ? '- ' : '+ ') + pdfMoney(Math.abs(trNet))],
+      ['Endbestand am 31.12.' + opt.year, pdfMoney(end), true],
+      ['Vorgemerkt, noch nicht enthalten (netto)', (netOpen(t) < 0 ? '- ' : '+ ') + pdfMoney(Math.abs(netOpen(t)))]
+    ];
+    const ist = b.meta.actual[k];
+    if (String(opt.year) === today().slice(0, 4) && ist != null){
+      rows.push(['Vorhandener Bestand laut Abgleich', pdfMoney(ist)]);
+      const d = ist - end; rows.push(['Differenz zum Endbestand', (d < 0 ? '- ' : d > 0 ? '+ ' : '') + pdfMoney(Math.abs(d))]);
+    }
+    block(ACC[k], rows);
+  }
+  if (keys.length > 1) block('Gesamt', [
+    ['Anfangsbestand am 01.01.' + opt.year, pdfMoney(sums.opening)],
+    ['Einnahmen (erledigt)', '+ ' + pdfMoney(sums.inn)],
+    ['Ausgaben (erledigt)', '- ' + pdfMoney(sums.out)],
+    ['Endbestand am 31.12.' + opt.year, pdfMoney(sums.end), true]
+  ]);
+
+  // Buchungsliste
+  const cols = {nr:M, date:M + 24, text:M + 82, konto:M + 250, status:M + 330, bel:M + 376};
+  const head = () => {
+    put('Nr', cols.nr, 9, bold); put('Datum', cols.date, 9, bold); put('Beschreibung', cols.text, 9, bold);
+    put('Konto', cols.konto, 9, bold); put('Status', cols.status, 9, bold); put('Bel.', cols.bel, 9, bold); putR('Betrag', XR, 9, bold);
+    y -= 4; hr(); y -= 12;
+  };
+  if (y < 160) newPage();
+  put('Buchungen ' + opt.year, M, 12, bold); y -= 18;
+  head();
+  rowsAll.forEach((e, i) => {
+    const tr = e.type === 'transfer';
+    const tl = wrap(e.text || (tr ? 'Umbuchung' : '-'), cols.konto - cols.text - 6);
+    const need = tl.length * 12 + 4;
+    if (y - need < M + 30){ newPage(); head(); }
+    put(String(i + 1), cols.nr, 9); put(fmtDate(e.date), cols.date, 9);
+    tl.forEach((ln, k) => { page.drawText(pdfSafe(ln), {x:cols.text, y: y - k * 12, size:9, font}); });
+    put(tr ? (e.account === 'kasse' ? 'Bar > Giro' : 'Giro > Bar') : ACC[e.account], cols.konto, 9);
+    put(e.status === 'open' ? 'vorgemerkt' : 'erledigt', cols.status, 9);
+    put(String(bel(e).length || ''), cols.bel, 9);
+    let amt;
+    if (tr) amt = opt.acc === 'all' ? pdfMoney(e.amount) + ' (Umb.)' : (opt.acc === e.account ? '- ' : '+ ') + pdfMoney(e.amount);
+    else amt = (e.type === 'in' ? '+ ' : '- ') + pdfMoney(e.amount);
+    putR(amt, XR, 9);
+    y -= need;
+  });
+  if (!rowsAll.length){ put('Keine Buchungen in diesem Jahr.', M, 10); y -= 16; }
+
+  // Unterschriften
+  if (y < M + 120) newPage();
+  y -= 40;
+  const sig = (label, x) => { page.drawLine({start:{x, y}, end:{x:x + 200, y}, thickness:0.6, color:rgb(0, 0, 0)}); page.drawText(pdfSafe(label), {x, y:y - 12, size:9, font}); };
+  sig('Datum, Unterschrift Kassenführung', M); sig('Datum, Unterschrift Kassenprüfung', M + 250);
+
+  // Belegseiten
+  if (opt.fotos){
+    const items = [];
+    rowsAll.forEach((e, i) => bel(e).forEach((f, j) => items.push({e, nr:i + 1, f, j, n:bel(e).length})));
+    let done = 0;
+    for (const it of items){
+      done++; progress('Beleg ' + done + ' von ' + items.length + ' wird eingefügt …');
+      newPage();
+      put('Beleg zu Nr. ' + it.nr + (it.n > 1 ? ' (Foto ' + (it.j + 1) + ' von ' + it.n + ')' : ''), M, 13, bold); y -= 16;
+      const e = it.e;
+      put(fmtDate(e.date) + ' · ' + (e.text || TYPES[e.type]) + ' · ' + pdfMoney(e.amount) + ' · ' + (e.type === 'transfer' ? 'Umbuchung' : ACC[e.account]), M, 9); y -= 14;
+      const blob = await fotoBlob(it.f);
+      if (!blob){ put('Foto nicht verfügbar (nicht auf diesem Gerät und nicht in Drive).', M, 10); continue; }
+      try {
+        const {bytes, w, h} = await jpegBytes(blob, 1500);
+        const img = await doc.embedJpg(bytes);
+        const sc = Math.min((W - 2 * M) / w, (y - M) / h);
+        page.drawImage(img, {x:M, y: y - h * sc, width: w * sc, height: h * sc});
+      } catch(err){ put('Foto konnte nicht eingefügt werden.', M, 10); }
+    }
+  }
+  const pages = doc.getPages();
+  pages.forEach((pg, i) => pg.drawText(pdfSafe('Seite ' + (i + 1) + ' von ' + pages.length), {x: XR - 60, y: 20, size: 8, font}));
+  return await doc.save();
+}
+
+$('#s-report').onclick = () => {
+  const years = new Set([+today().slice(0, 4)]);
+  for (const e of cur().entries) if (!e.deleted && e.date) years.add(+e.date.slice(0, 4));
+  const list = [...years].sort((a, c) => c - a);
+  $('#r-year').innerHTML = list.map(y => `<option value="${y}">${y}</option>`).join('');
+  $('#r-acc').value = acc === 'all' ? 'all' : acc;
+  $('#r-msg').textContent = '';
+  $('#dlgReport').showModal();
+};
+$('#r-close').onclick = () => $('#dlgReport').close();
+$('#r-go').onclick = async () => {
+  const msgEl = $('#r-msg'), btn = $('#r-go');
+  btn.disabled = true; msgEl.textContent = 'Bericht wird erstellt …';
+  try {
+    const bytes = await generateReport({year: $('#r-year').value, acc: $('#r-acc').value, fotos: $('#r-fotos').checked}, t => { msgEl.textContent = t; });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([bytes], {type:'application/pdf'}));
+    a.download = 'Kassenbericht-' + $('#r-year').value + '-' + cur().name.replace(/[^\w\-]+/g, '_') + '.pdf';
+    a.click();
+    msgEl.textContent = 'Fertig. Die PDF-Datei wurde gespeichert (' + Math.round(bytes.length / 1024) + ' KB).';
+  } catch(e){ msgEl.textContent = 'Erstellen fehlgeschlagen: ' + e.message; }
+  finally { btn.disabled = false; }
 };
 
 /* ---------- Hilfe ---------- */
