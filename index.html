@@ -105,6 +105,10 @@ details p{margin:0 0 10px;font-size:14px}
 .frow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .frow span{flex:1}
 .frow button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:5px 9px;cursor:pointer;font-size:13px;color:var(--ink)}
+.menuitem{display:block;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;color:var(--ink)}
+.menuitem small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.danger{border:1px solid var(--bad);border-radius:10px;padding:0 12px 12px;margin-top:20px}
+.danger .btn{flex:1}
 .logline{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
 .logline small{color:var(--muted)}
 #beleg-imgs img{width:100%;border-radius:8px;display:block;margin-bottom:8px}
@@ -241,20 +245,20 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <details><summary>Suchen und filtern</summary>
       <p>Tippe über der Liste auf <b>Suchen und filtern</b>. Du kannst nach Text, Betrag, Datum und Konto suchen und nach Zeitraum, Betrag, Art und Status eingrenzen. Bei aktivem Filter zeigt die App die Summe der Treffer.</p></details>
     <details><summary>Änderungsprotokoll</summary>
-      <p>Die App merkt sich, wer eine Buchung angelegt, geändert oder gelöscht hat, und was sich geändert hat. Unter <b>Menü</b> trägst du dazu deinen Namen ein. Den Verlauf einer Buchung findest du in der Buchung, alle Einträge unter <b>Menü</b> bei <b>Änderungsprotokoll</b>.</p></details>
+      <p>Die App merkt sich, wer eine Buchung angelegt, geändert oder gelöscht hat, und was sich geändert hat. Unter <b>Menü</b> bei <b>Persönliche Einstellungen</b> trägst du dazu deinen Namen ein. Den Verlauf einer Buchung findest du in der Buchung, alle Einträge unter <b>Menü</b>, <b>Berichte und Export</b>, <b>Änderungsprotokoll</b>.</p></details>
     <details><summary>Jahresbericht als PDF</summary>
-      <p>Unter <b>Menü</b> tippst du auf <b>Jahresbericht (PDF)</b>, wählst Jahr und Konto und tippst auf <b>PDF erstellen</b>. Der Bericht enthält die Kassenstände, die Buchungsliste mit Nummern und Felder für die Unterschriften. Auf Wunsch hängt die App alle Belegfotos an, jeweils mit der Buchungsnummer. Dafür braucht die App beim ersten Mal Internet.</p></details>
+      <p>Unter <b>Menü</b> und <b>Berichte und Export</b> tippst du auf <b>Jahresbericht (PDF)</b>, wählst Jahr und Konto und tippst auf <b>PDF erstellen</b>. Der Bericht enthält die Kassenstände, die Buchungsliste mit Nummern und Felder für die Unterschriften. Auf Wunsch hängt die App alle Belegfotos an, jeweils mit der Buchungsnummer. Dafür braucht die App beim ersten Mal Internet.</p></details>
     <details><summary>Abgleich</summary>
       <p>Unter der Liste steht der Abgleich je Konto. Trage den <b>Anfangsbestand</b> und den <b>vorhandenen Bestand</b> ein, also gezähltes Bargeld bzw. den Kontostand laut Auszug. Die App zeigt „Stimmt“ oder die Differenz. Die Summenprobe prüft, dass Barkasse und Girokonto zusammen zu allen Buchungen passen.</p></details>
     <details><summary>Mehrere Kassenbücher</summary>
       <p>Tippe oben auf den Namen des Kassenbuchs, um zu wechseln oder ein neues anzulegen. Jedes Buch hat eigene Buchungen und Bestände.</p></details>
     <details><summary>Zugriff und Synchronisierung</summary>
-      <p>Die Daten werden über Google Drive auf alle Geräte abgeglichen, automatisch etwa jede Minute und kurz nach jeder Buchung. Meldet die Kopfzeile einen Fehler, tippe auf <b>Sync</b>.</p>
-      <p>Weitere Personen lädst du unter <b>Menü</b> mit ihrer Google-E-Mail-Adresse ein, entweder mit <b>Bearbeiten</b> oder mit <b>Nur lesen</b>. Dort kannst du den Zugriff auch wieder entziehen.</p></details>
+      <p>Die Daten werden über Google Drive auf alle Geräte abgeglichen, automatisch etwa jede Minute und kurz nach jeder Buchung. Meldet die Kopfzeile einen Fehler, tippe auf <b>Sync</b>. Die Einstellungen findest du unter <b>Menü</b>, <b>Synchronisation (Google Drive)</b>.</p>
+      <p>Weitere Personen lädst du unter <b>Menü</b>, <b>Dieses Kassenbuch</b> mit ihrer Google-E-Mail-Adresse ein, entweder mit <b>Bearbeiten</b> oder mit <b>Nur lesen</b>. Dort kannst du den Zugriff auch wieder entziehen.</p></details>
     <details><summary>App auf dem Startbildschirm</summary>
       <p>Öffne die Adresse in Chrome, tippe oben rechts auf das Menü (drei Punkte) und dann auf <b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b>.</p></details>
     <details><summary>Sichern und exportieren</summary>
-      <p>Unter <b>Menü</b> speicherst du eine <b>Sicherung</b> aller Kassenbücher samt Fotos und spielst sie bei Bedarf wieder ein. Mit <b>CSV exportieren</b> erhältst du die Buchungen des aktuellen Buchs für Excel.</p></details>
+      <p>Unter <b>Menü</b> und <b>Datensicherung</b> speicherst du eine <b>Sicherung</b> aller Kassenbücher samt Fotos und spielst sie bei Bedarf wieder ein. Mit <b>CSV exportieren</b> (unter <b>Berichte und Export</b>) erhältst du die Buchungen des aktuellen Buchs für Excel.</p></details>
     <p class="hint" id="help-contact" hidden>Fragen oder Probleme? Wende dich an<br><span id="help-name"></span><br><a id="help-mail"></a></p>
     <div class="acts"><button class="btn" id="help-close">Schließen</button></div>
   </div>
@@ -315,13 +319,33 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <dialog id="dlg2">
   <div class="dlg">
     <h3>Menü</h3>
-    <label class="f" for="s-user">Dein Name (erscheint im Änderungsprotokoll)</label>
+    <button class="menuitem" id="h-user"><b>Persönliche Einstellungen</b><small>Dein Name für das Änderungsprotokoll</small></button>
+    <button class="menuitem" id="h-book"><b>Dieses Kassenbuch</b><small id="h-book-sub"></small></button>
+    <button class="menuitem" id="h-export"><b>Berichte und Export</b><small>Jahresbericht, Änderungsprotokoll, CSV</small></button>
+    <button class="menuitem" id="h-backup"><b>Datensicherung</b><small>Alle Kassenbücher sichern oder einspielen</small></button>
+    <button class="menuitem" id="h-sync"><b>Synchronisation (Google Drive)</b><small id="h-sync-sub"></small></button>
+    <div class="acts"><button class="btn" id="s-close">Schließen</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgUser">
+  <div class="dlg">
+    <h3>Persönliche Einstellungen</h3>
+    <label class="f" for="s-user">Dein Name</label>
     <input type="text" id="s-user" autocomplete="name">
-    <h4 id="m-bookhead">Dieses Kassenbuch</h4>
-    <label class="f" for="s-name">Name</label>
+    <p class="hint">Der Name erscheint im Änderungsprotokoll bei allem, was du auf diesem Gerät buchst oder änderst.</p>
+    <p class="hint smsg" role="status"></p>
+    <div class="acts"><button class="btn" data-back>Zurück</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgBook">
+  <div class="dlg">
+    <h3 id="m-bookhead">Dieses Kassenbuch</h3>
+    <label class="f" for="s-name">Name des Kassenbuchs</label>
     <input type="text" id="s-name" autocomplete="off">
     <div class="acts"><button class="btn" id="s-rename">Name speichern</button></div>
-    <h4>Zugriff auf dieses Buch</h4>
+    <h4>Zugriff</h4>
     <div id="perm-list" class="hint">Nicht mit Drive verbunden.</div>
     <label class="f" for="s-mail">Person einladen (Google-Konto, E-Mail)</label>
     <input type="email" id="s-mail" placeholder="name@gmail.com" autocomplete="off">
@@ -331,30 +355,55 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <label><input type="radio" name="prole" value="reader"><span>Nur lesen</span></label>
     </div>
     <div class="acts"><button class="btn" id="s-share">Einladen</button></div>
-    <div class="acts">
-      <button class="btn" id="s-log">Änderungsprotokoll</button>
-      <button class="btn" id="s-report">Jahresbericht (PDF)</button>
+    <div class="danger">
+      <h4>Kassenbuch entfernen</h4>
+      <p class="hint" id="rm-hint"></p>
+      <div class="acts"><button class="btn del" id="s-remove">Entfernen</button></div>
     </div>
-    <div class="acts">
-      <button class="btn" id="s-csv">CSV exportieren</button>
-      <button class="btn del" id="s-remove">Entfernen</button>
-    </div>
+    <p class="hint smsg" role="status"></p>
+    <div class="acts"><button class="btn" data-back>Zurück</button></div>
+  </div>
+</dialog>
 
-    <h4>Datensicherung</h4>
-    <p class="hint">Sichert alle Kassenbücher samt Belegfotos in einer Datei. Beim Einspielen werden vorhandene Daten ergänzt, nichts wird gelöscht.</p>
-    <div class="acts">
-      <button class="btn" id="s-backup">Sicherung speichern</button>
-      <label class="btn">Sicherung einspielen<input type="file" accept=".json,application/json" id="s-restore" hidden></label>
-    </div>
-    <h4>Google Drive</h4>
+<dialog id="dlgExport">
+  <div class="dlg">
+    <h3>Berichte und Export</h3>
+    <p class="hint" id="e-book"></p>
+    <button class="menuitem" id="s-report"><b>Jahresbericht (PDF)</b><small>Kassenstände und Buchungsliste, auf Wunsch mit allen Belegfotos</small></button>
+    <button class="menuitem" id="s-log"><b>Änderungsprotokoll</b><small>Wer hat was wann geändert</small></button>
+    <button class="menuitem" id="s-csv"><b>CSV exportieren</b><small>Alle Buchungen dieses Kassenbuchs für Excel</small></button>
+    <p class="hint smsg" role="status"></p>
+    <div class="acts"><button class="btn" data-back>Zurück</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgBackup">
+  <div class="dlg">
+    <h3>Datensicherung</h3>
+    <p class="hint">Die Sicherung enthält alle Kassenbücher samt Belegfotos in einer Datei. Beim Einspielen werden vorhandene Daten ergänzt, nichts wird gelöscht.</p>
+    <div class="acts"><button class="btn" id="s-backup">Sicherung speichern</button></div>
+    <div class="acts"><label class="btn">Sicherung einspielen<input type="file" accept=".json,application/json" id="s-restore" hidden></label></div>
+    <p class="hint smsg" role="status"></p>
+    <div class="acts"><button class="btn" data-back>Zurück</button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgSync">
+  <div class="dlg">
+    <h3>Synchronisation (Google Drive)</h3>
+    <p class="hint" id="sync-status"></p>
     <label class="f" for="s-cid">OAuth Client-ID</label>
     <input type="text" id="s-cid" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off">
-    <div class="acts">
-      <button class="btn pri" id="s-connect">Mit Drive verbinden</button>
-      <button class="btn" id="s-off">Trennen</button>
+    <p class="hint">Auf jedem Gerät dieselbe Client-ID eintragen. Jede Person meldet sich mit dem eigenen Google-Konto an. Die Daten liegen im Drive des Kassenbuch-Besitzers.</p>
+    <div class="acts"><button class="btn pri" id="s-connect">Mit Drive verbinden</button></div>
+    <div class="acts"><button class="btn" id="s-syncnow">Jetzt synchronisieren</button></div>
+    <div class="danger">
+      <h4>Verbindung trennen</h4>
+      <p class="hint">Die Daten bleiben auf diesem Gerät, werden aber nicht mehr abgeglichen.</p>
+      <div class="acts"><button class="btn del" id="s-off">Verbindung trennen</button></div>
     </div>
-    <p class="hint" id="s-msg" role="status"></p>
-    <div class="acts"><button class="btn" id="s-close">Schließen</button></div>
+    <p class="hint smsg" role="status"></p>
+    <div class="acts"><button class="btn" data-back>Zurück</button></div>
   </div>
 </dialog>
 
@@ -362,7 +411,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 (function(){
 'use strict';
 // Optional: Client-ID hier einmal eintragen, dann müssen die Mitglieder sie nicht eingeben.
-const DEFAULT_CLIENT_ID = '849292007473-lo0c3dab2s7g295m3dnlsptil34frng6.apps.googleusercontent.com';
+const DEFAULT_CLIENT_ID = '';
 
 const $ = s => document.querySelector(s);
 const LS = 'kassenbuch_v2', LC = 'kassenbuch_cfg', API = 'https://www.googleapis.com/drive/v3';
@@ -808,18 +857,46 @@ $('#nb-add').onclick = () => {
 };
 
 /* ---------- Menü ---------- */
-const msg = t => { $('#s-msg').textContent = t; };
-$('#b-set').onclick = () => {
+// Meldungen erscheinen im obersten geöffneten Bereich des Menüs.
+const msg = t => {
+  const d = [...document.querySelectorAll('dialog[open]')].reverse().find(x => x.querySelector('.smsg'));
+  if (d) d.querySelector('.smsg').textContent = t;
+};
+function hub(){
+  $('#h-book-sub').textContent = '„' + cur().name + '“: Name, Zugriff, entfernen';
+  $('#h-sync-sub').textContent = cfg.drive ? 'Verbunden' + (cfg.userName ? ' als ' + cfg.userName : '') : 'Nicht verbunden';
+  $('#dlg2').showModal();
+}
+function openSub(id, fn){
+  $('#dlg2').close();
+  document.querySelectorAll('.smsg').forEach(x => { x.textContent = ''; });
+  if (fn) fn();
+  $('#' + id).showModal();
+}
+function openBookDlg(){
   const b = cur();
   $('#m-bookhead').textContent = 'Kassenbuch „' + b.name + '“';
-  $('#s-name').value = b.name; $('#s-mail').value = ''; $('#s-user').value = cfg.userName || '';
-  $('#s-cid').value = cfg.clientId || DEFAULT_CLIENT_ID;
-  msg(cfg.drive ? 'Mit Google Drive verbunden.' : 'Nicht mit Drive verbunden.');
+  $('#s-name').value = b.name; $('#s-mail').value = '';
   $('#s-rename').disabled = b.canEdit === false;
   $('#s-share').disabled = $('#s-mail').disabled = b.canShare === false;
-  $('#dlg2').showModal();
+  $('#s-remove').textContent = b.fileId ? 'Von diesem Gerät entfernen' : 'Kassenbuch löschen';
+  $('#rm-hint').textContent = b.fileId
+    ? 'Entfernt das Kassenbuch nur auf diesem Gerät. Die Datei bleibt in Google Drive erhalten.'
+    : 'Löscht das Kassenbuch mit allen Buchungen. Es ist noch nicht in Drive gesichert.';
   loadPerms();
-};
+}
+function syncStatus(){
+  $('#sync-status').textContent = cfg.drive
+    ? 'Verbunden mit Google Drive. ' + $('#sync-state').textContent
+    : 'Nicht verbunden. Die Daten liegen nur auf diesem Gerät.';
+}
+$('#b-set').onclick = hub;
+$('#h-user').onclick = () => openSub('dlgUser', () => { $('#s-user').value = cfg.userName || ''; });
+$('#h-book').onclick = () => openSub('dlgBook', openBookDlg);
+$('#h-export').onclick = () => openSub('dlgExport', () => { $('#e-book').textContent = 'Gilt für das Kassenbuch „' + cur().name + '“.'; });
+$('#h-backup').onclick = () => openSub('dlgBackup');
+$('#h-sync').onclick = () => openSub('dlgSync', () => { $('#s-cid').value = cfg.clientId || DEFAULT_CLIENT_ID; syncStatus(); });
+document.querySelectorAll('[data-back]').forEach(bt => { bt.onclick = () => { bt.closest('dialog').close(); hub(); }; });
 $('#s-close').onclick = () => $('#dlg2').close();
 $('#s-user').onchange = () => { cfg.userName = $('#s-user').value.trim(); saveCfg(); msg('Name gespeichert.'); };
 $('#s-rename').onclick = () => {
@@ -838,7 +915,7 @@ $('#s-remove').onclick = () => {
   store.books = store.books.filter(x => x !== b);
   if (!store.books.length) store.books.push(mkBook('Kassenbuch'));
   store.current = store.books[0].id;
-  $('#dlg2').close(); save();
+  $('#dlgBook').close(); save();
 };
 $('#s-csv').onclick = () => {
   const b = cur();
@@ -1036,10 +1113,16 @@ $('#s-connect').onclick = () => {
   const v = $('#s-cid').value.trim();
   if (!v){ $('#s-cid').focus(); return; }
   cfg.clientId = v; cfg.drive = true; saveCfg(); authFailed = false;
-  $('#dlg2').close(); updateSyncUi(); sync(true);
+  $('#dlgSync').close(); updateSyncUi(); sync(true);
+};
+$('#s-syncnow').onclick = async () => {
+  if (!cfg.drive){ msg('Zuerst mit Drive verbinden.'); return; }
+  msg('Synchronisiere …'); await sync(true); syncStatus();
 };
 $('#s-off').onclick = () => {
-  cfg.drive = false; token = null; saveCfg(); updateSyncUi(); msg('Verbindung getrennt.');
+  if (!cfg.drive){ msg('Es besteht keine Verbindung.'); return; }
+  if (!confirm('Verbindung zu Google Drive wirklich trennen? Die Daten bleiben auf diesem Gerät erhalten.')) return;
+  cfg.drive = false; token = null; saveCfg(); updateSyncUi(); syncStatus(); msg('Verbindung getrennt.');
 };
 $('#s-share').onclick = async () => {
   const mail = $('#s-mail').value.trim();
