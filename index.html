@@ -139,6 +139,10 @@ button:disabled,input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
   border-radius:8px;background:var(--bg);cursor:pointer}
 .bk[aria-current=true]{border-color:var(--accent);border-left-width:6px;font-weight:600}
 .bk small{color:var(--muted);font-weight:400}
+.bk-row{display:flex;align-items:stretch;gap:6px;margin-bottom:6px}
+.bk-row .bk{margin-bottom:0;flex:1;min-width:0}
+.bk-del{border:1px solid var(--line);background:var(--bg);color:var(--bad);border-radius:8px;padding:0 12px;cursor:pointer;font-size:13px;font-weight:600;flex:none}
+.bk-del:hover{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 /* Rechtematrix Styling */
@@ -787,7 +791,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 (function(){
 'use strict';
 // Optional: Client-ID hier einmal eintragen, dann müssen die Mitglieder sie nicht eingeben.
-const DEFAULT_CLIENT_ID = '849292007473-lo0c3dab2s7g295m3dnlsptil34frng6.apps.googleusercontent.com';
+const DEFAULT_CLIENT_ID = '';
 
 const $ = s => document.querySelector(s);
 const LS = 'kassenbuch_v2', LC = 'kassenbuch_cfg', API = 'https://www.googleapis.com/drive/v3';
@@ -1530,12 +1534,36 @@ $('#recon').onchange = ev => {
 };
 
 /* ---------- Kassenbücher ---------- */
+function removeBook(b){
+  if (!b) return false;
+  const txt = b.fileId
+    ? 'Kassenbuch „' + b.name + '“ nur von diesem Gerät entfernen? Die Datei bleibt in Google Drive erhalten.'
+    : 'Kassenbuch „' + b.name + '“ samt allen Buchungen löschen? Es ist noch nicht in Drive gesichert.';
+  if (!confirm(txt)) return false;
+  if (b.fileId){
+    if (!Array.isArray(cfg.hidden)) cfg.hidden = [];
+    if (!cfg.hidden.includes(b.fileId)) cfg.hidden.push(b.fileId);
+    saveCfg();
+  }
+  store.books = store.books.filter(x => x !== b);
+  if (!store.books.length) store.books.push(mkBook('Kassenbuch'));
+  if (!store.books.some(x => x.id === store.current)) store.current = store.books[0].id;
+  editBookId = store.current;
+  save();
+  return true;
+}
+
 function renderBooks(){
   $('#bk-list').innerHTML = store.books.map(b => {
     const n = b.entries.filter(e => !e.deleted).length;
     const lock = canAccessBook(b) ? '' : ' · Kein Zugriff';
-    return `<button class="bk" data-id="${b.id}" ${b.id===cur().id?'aria-current="true"':''}>
-      <span>${esc(b.name)}</span><small>${n} Buchungen · ${b.fileId?'in Drive':'nur lokal'}${lock}</small></button>`;
+    const delLabel = b.fileId ? 'Entfernen' : 'Löschen';
+    return `<div class="bk-row">
+      <button class="bk" data-id="${b.id}" ${b.id===cur().id?'aria-current="true"':''}>
+        <span>${esc(b.name)}</span><small>${n} Buchungen · ${b.fileId?'in Drive':'nur lokal'}${lock}</small>
+      </button>
+      <button class="bk-del" data-del-book="${b.id}" title="${delLabel}" aria-label="${esc(b.name)} ${delLabel.toLowerCase()}">${delLabel}</button>
+    </div>`;
   }).join('');
 }
 $('#b-books').onclick = () => {
@@ -1547,6 +1575,13 @@ $('#nb-manage').onclick = () => {
   openSub('dlgBook', openBookDlg);
 };
 $('#bk-list').onclick = ev => {
+  const delBtn = ev.target.closest('button[data-del-book]');
+  if (delBtn){
+    ev.stopPropagation();
+    const target = store.books.find(x => x.id === delBtn.dataset.delBook);
+    if (removeBook(target)) renderBooks();
+    return;
+  }
   const b = ev.target.closest('.bk'); if (!b) return;
   store.current = b.dataset.id; acc = 'all'; stat = 'all'; $('#statfilter').value = 'all';
   persist(); render(); $('#dlgBooks').close(); setTimeout(maybeAssign, 200);
@@ -1598,6 +1633,7 @@ function loadEditBook(){
   $('#bk-verein').disabled = $('#bk-zbon').disabled = $('#bk-reon').disabled = $('#bk-lh').disabled = $('#bk-vz-save').disabled = ro;
   $('#s-rename').disabled = ro;
   $('#s-share').disabled = $('#s-mail').disabled = $('#s-share-name').disabled = b.canShare === false;
+  $('#s-remove').disabled = false;
   $('#s-remove').textContent = b.fileId ? 'Von diesem Gerät entfernen' : 'Kassenbuch löschen';
   $('#rm-hint').textContent = b.fileId
     ? 'Entfernt das Kassenbuch nur auf diesem Gerät. Die Datei bleibt in Google Drive erhalten.'
@@ -1691,17 +1727,9 @@ $('#s-rename').onclick = () => {
   save(); loadEditBook(); msg('Name gespeichert.');
 };
 $('#s-remove').onclick = () => {
-  const b = editBook();
-  const txt = b.fileId
-    ? 'Kassenbuch „' + b.name + '“ nur von diesem Gerät entfernen? Die Datei bleibt in Google Drive erhalten.'
-    : 'Kassenbuch „' + b.name + '“ samt allen Buchungen löschen? Es ist nicht in Drive gesichert.';
-  if (!confirm(txt)) return;
-  if (b.fileId){ cfg.hidden.push(b.fileId); saveCfg(); }
-  store.books = store.books.filter(x => x !== b);
-  if (!store.books.length) store.books.push(mkBook('Kassenbuch'));
-  if (!store.books.some(x => x.id === store.current)) store.current = store.books[0].id;
-  editBookId = store.current;
-  $('#dlgBook').close(); save();
+  if (removeBook(editBook())){
+    $('#dlgBook').close();
+  }
 };
 $('#s-csv').onclick = () => {
   const b = cur();
@@ -1860,7 +1888,7 @@ async function sync(interactive, only){
         const ur = await fetch(API + '/about?fields=user(displayName,emailAddress)', {headers:H});
         if (ur.ok){
           const u = (await ur.json()).user || {};
-          cfg.userName = u.displayName || u.emailAddress || cfg.userName || '';
+          cfg.userName = u.displayName || cfg.userName || '';
           cfg.userEmail = u.emailAddress || cfg.userEmail || '';
           saveCfg();
         }
@@ -1924,24 +1952,22 @@ $('#s-off').onclick = () => {
   if (!confirm('Verbindung zu Google Drive wirklich trennen? Die Daten bleiben auf diesem Gerät erhalten.')) return;
   cfg.drive = false; token = null; saveCfg(); updateSyncUi(); syncStatus(); msg('Verbindung getrennt.');
 };
-
 $('#s-share').onclick = async () => {
   const name = $('#s-share-name').value.trim();
   const mail = $('#s-mail').value.trim();
   const role = getRadio('prole');
   if (!name){ $('#s-share-name').focus(); msg('Bitte den Namen der Person eingeben.'); return; }
   if (!/^\S+@\S+\.\S+$/.test(mail)){ $('#s-mail').focus(); msg('Bitte eine gültige E-Mail-Adresse eingeben.'); return; }
-
   const b = editBook();
-  // Person direkt in cfg.users und in die Rechtematrix dieses Kassenbuchs eintragen / aktualisieren
+  // Immer direkt in die lokale Rechtematrix aufnehmen
   upsertUserInBook(b, name, mail, role, false);
   saveCfg();
   save();
-
   if (!cfg.drive){
     $('#s-share-name').value = '';
     $('#s-mail').value = '';
-    msg(name + ' (' + mail + ') wurde lokal in der Rechtematrix angelegt. Verbinde Google Drive, um die Einladung per E-Mail zu versenden.');
+    msg(name + ' (' + mail + ') wurde in die Rechtematrix eingetragen. (Für Google-Drive-Einladung zuerst mit Drive verbinden.)');
+    loadPerms();
     return;
   }
   try {
@@ -1950,17 +1976,9 @@ $('#s-share').onclick = async () => {
     if (!b.fileId){ await syncBook(b, H); persist(); }
     const r = await fetch(`${API}/files/${b.folderId || b.fileId}/permissions?sendNotificationEmail=true`,
       {method:'POST', headers:{...H,'Content-Type':'application/json'}, body:JSON.stringify({role, type:'user', emailAddress:mail})});
-    msg(r.ok
-      ? name + ' (' + mail + ') wurde eingeladen und erscheint in der Rechtematrix.'
-      : 'Lokal in der Rechtematrix angelegt, aber Drive-Einladung fehlgeschlagen (Fehler ' + r.status + ').');
-    if (r.ok){
-      $('#s-share-name').value = '';
-      $('#s-mail').value = '';
-      loadPerms();
-    }
-  } catch(e){
-    msg('Lokal in der Rechtematrix angelegt, aber Einladen fehlgeschlagen: ' + e.message);
-  }
+    msg(r.ok ? name + ' (' + mail + ') wurde eingeladen und erscheint in der Rechtematrix.' : 'Einladen fehlgeschlagen (Fehler ' + r.status + ').');
+    if (r.ok){ $('#s-share-name').value = ''; $('#s-mail').value = ''; loadPerms(); }
+  } catch(e){ msg('Einladen fehlgeschlagen: ' + e.message); }
 };
 
 const ROLES = {owner:'Besitzer', writer:'Bearbeiten', reader:'Nur lesen', commenter:'Kommentieren'};
