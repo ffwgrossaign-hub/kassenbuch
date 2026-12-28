@@ -947,6 +947,21 @@ function userPerms(b){
   return r.perms[mail] || {access:true, read:true, write:b.canEdit !== false, zb:true, re:true};
 }
 
+/**
+ * Prüft, ob der aktuell angemeldete Benutzer Besitzer/Admin des Kassenbuchs ist
+ * und damit alle Rechte uneingeschränkt verwalten darf.
+ */
+function isBookOwner(b){
+  const mail = currentUserEmail();
+  if (!mail) return b.canShare !== false; // Lokal ohne Google-Login
+  const r = ensureRights(b);
+  const p = r.perms[mail];
+  if (p && p.roleLabel === 'Besitzer') return true;
+  if (cfg.drive && b.canShare === true) return true;
+  return false;
+}
+
+const canManageRights = b => isBookOwner(b);
 const canAccessBook = b => userPerms(b).access !== false;
 const canWriteBook = b => {
   if (b.canEdit === false) return false;
@@ -973,39 +988,24 @@ function loadStore(){
   if (!s || !s.books || !s.books.length){
     const old = safeParse('kassenbuch_v1', null);
     const b = mkBook('Kassenbuch', old);
-    s = {books:[b], current:b.id, globalZb:{updated:0}};
+    s = {books:[b], current:b.id};
   }
   if (!s.globalZb || typeof s.globalZb !== 'object'){
-    s.globalZb = {updated:0};
-    // Einmalige Übernahme vorhandener Vereinseinstellungen aus bestehenden Kassenbüchern
-    let latestTs = 0;
-    for (const b of s.books){
-      if (b.zb && (b.zb.updated || 0) >= latestTs){
-        latestTs = b.zb.updated || 0;
-        for (const k of ['haupt','foerder','spielmann']){
-          if (b.zb[k]) s.globalZb[k] = Object.assign({}, b.zb[k]);
-        }
-        s.globalZb.updated = latestTs;
-      }
-    }
+    s.globalZb = {updated: 0};
   }
   return s;
 }
 
 let cfg = safeParse(LC, {hidden:[]});
 cfg.hidden = cfg.hidden || [];
-const legacyUsers = Array.isArray(cfg.users) ? cfg.users : [];
-delete cfg.activeUserId;
-
 let store = loadStore();
 store.books.forEach(b => {
   b.entries.forEach(normEntry);
   ensureRights(b);
 });
-// Alte Zufalls-IDs in b.rights.perms auf E-Mail-Schlüssel migrieren
-if (legacyUsers.length){
-  migrateLegacyRights(store.books, legacyUsers);
-  delete cfg.users;
+if (Array.isArray(cfg.users) && cfg.users.length){
+  migrateLegacyRights(store.books, cfg.users);
+  cfg.users = [];
   saveCfg();
 }
 
@@ -1043,8 +1043,10 @@ function lines(e){
 
 const who = () => {
   const mail = currentUserEmail();
-  const r = ensureRights(cur());
-  if (mail && r.perms[mail] && r.perms[mail].name) return r.perms[mail].name;
+  if (mail){
+    const r = ensureRights(cur());
+    if (r.perms[mail] && r.perms[mail].name) return r.perms[mail].name;
+  }
   return cfg.userName || cfg.userEmail || 'Lokal';
 };
 function stamp(e, w){
@@ -1150,17 +1152,13 @@ function render(){
   document.title = b.name + ' – Kassenbuch';
   updateHeaderSubtitle();
 
-  // Logo 1 (App & Jahresbericht) im Header anzeigen
   const hl = zbProfile(b, bookKey(b)).logo || HEAD_LOGO0, hi = document.querySelector('img.logo');
   if (hi.getAttribute('src') !== hl) hi.src = hl;
 
   $('#no-access-box').hidden = hasAccess;
   $('#app-content').hidden = !hasAccess;
   if (!hasAccess){
-    const mail = currentUserEmail();
-    const r = ensureRights(b);
-    const uname = (mail && r.perms[mail] && r.perms[mail].name) || currentUserDisplay();
-    $('#no-access-text').textContent = 'Kein Zugriff auf dieses Kassenbuch für ' + uname + '. Bitte Kassenbuch wechseln oder Rechte prüfen.';
+    $('#no-access-text').textContent = 'Kein Zugriff auf dieses Kassenbuch für ' + currentUserDisplay() + '. Bitte Kassenbuch wechseln oder Rechte prüfen.';
     return;
   }
 
@@ -1270,7 +1268,7 @@ function renderRecon(b, live){
   $('#recon').innerHTML = html;
 }
 
-/* ---------- Rechtematrix (E-Mail-basiert, synchronisiert über Drive) ---------- */
+/* ---------- Rechtematrix (E-Mail-basiert) ---------- */
 let rtBookId = null;
 
 function openRights(){
@@ -1301,23 +1299,43 @@ function renderRights(){
   }
 
   const meMail = currentUserEmail();
+  const isOwner = isBookOwner(b);
+  const myPerms = userPerms(b);
+  if (!isOwner){
+    $('#rt-zb-note').textContent += ' · Hinweis: Du kannst dir selbst keine zusätzlichen Rechte erteilen und keine Rechte vergeben, die du selbst besitzt.';
+  }
+
   $('#rt-tbody').innerHTML = emails.map(mail => {
     const p = r.perms[mail] || {name:mail, access:false, read:false, write:false, zb:false, re:false};
     const isMe = meMail && mail === meMail;
+    const isTargetOwner = p.roleLabel === 'Besitzer';
     const dispName = p.name || mail;
     const roleTxt = p.roleLabel || roleLabelFromPerms(p);
+
+    // Ein Nicht-Besitzer darf sich selbst keine zusätzlichen Rechte geben (deaktiviert, wenn aktuell nicht aktiv)
+    // und anderen niemals ein Recht erteilen, das er selbst nicht besitzt.
+    const dis = perm => {
+      if (isOwner) return perm === 'read' || perm === 'zb' || perm === 're' ? (!p.access) : false;
+      if (isTargetOwner) return true;
+      if (isMe && !p[perm]) return true;
+      if (!myPerms[perm] && !p[perm]) return true;
+      if ((perm === 'read' || perm === 'zb' || perm === 're') && !p.access) return true;
+      return false;
+    };
+    const delDis = !isOwner && (isTargetOwner || isMe);
+
     return `<tr data-email="${esc(mail)}">
       <td>
         <div class="u-name">${esc(dispName)}${isMe ? ' <small style="color:var(--accent)">(Du)</small>' : ''}</div>
         <div class="u-mail">${esc(mail)}</div>
         ${roleTxt ? `<span class="u-role">${esc(roleTxt)}</span>` : ''}
       </td>
-      <td><input type="checkbox" data-p="access" ${p.access ? 'checked' : ''} aria-label="Zugriff für ${esc(dispName)}"></td>
-      <td><input type="checkbox" data-p="read" ${p.read ? 'checked' : ''} ${!p.access ? 'disabled' : ''} aria-label="Leserechte für ${esc(dispName)}"></td>
-      <td><input type="checkbox" data-p="write" ${p.write ? 'checked' : ''} aria-label="Schreibrechte für ${esc(dispName)}"></td>
-      <td><input type="checkbox" data-p="zb" ${p.zb ? 'checked' : ''} ${!p.access ? 'disabled' : ''} aria-label="Zuwendungsbestätigungen für ${esc(dispName)}"></td>
-      <td><input type="checkbox" data-p="re" ${p.re ? 'checked' : ''} ${!p.access ? 'disabled' : ''} aria-label="Rechnungen für ${esc(dispName)}"></td>
-      <td><button class="del-u" data-del="${esc(mail)}" title="Benutzer aus diesem Kassenbuch entfernen">Entfernen</button></td>
+      <td><input type="checkbox" data-p="access" ${p.access ? 'checked' : ''} ${dis('access') ? 'disabled' : ''} aria-label="Zugriff für ${esc(dispName)}"></td>
+      <td><input type="checkbox" data-p="read" ${p.read ? 'checked' : ''} ${dis('read') ? 'disabled' : ''} aria-label="Leserechte für ${esc(dispName)}"></td>
+      <td><input type="checkbox" data-p="write" ${p.write ? 'checked' : ''} ${dis('write') ? 'disabled' : ''} aria-label="Schreibrechte für ${esc(dispName)}"></td>
+      <td><input type="checkbox" data-p="zb" ${p.zb ? 'checked' : ''} ${dis('zb') ? 'disabled' : ''} aria-label="Zuwendungsbestätigungen für ${esc(dispName)}"></td>
+      <td><input type="checkbox" data-p="re" ${p.re ? 'checked' : ''} ${dis('re') ? 'disabled' : ''} aria-label="Rechnungen für ${esc(dispName)}"></td>
+      <td><button class="del-u" data-del="${esc(mail)}" ${delDis ? 'disabled' : ''} title="Benutzer aus diesem Kassenbuch entfernen">Entfernen</button></td>
     </tr>`;
   }).join('');
 }
@@ -1331,6 +1349,31 @@ $('#rt-tbody').onchange = ev => {
   const b = store.books.find(x => x.id === rtBookId) || cur();
   const r = ensureRights(b);
   const p = r.perms[mail] || {name:mail, access:false, read:false, write:false, zb:false, re:false};
+  const meMail = currentUserEmail();
+  const isMe = !!(meMail && mail === meMail);
+  const isOwner = isBookOwner(b);
+  const isTargetOwner = p.roleLabel === 'Besitzer';
+  const myPerms = userPerms(b);
+  const prevVal = !!p[perm];
+
+  // Programmatische Absicherung gegen Rechte-Erweiterung (Privilege Escalation)
+  if (!isOwner){
+    if (isTargetOwner){
+      cb.checked = prevVal;
+      msg('Die Rechte des Besitzers können nur vom Besitzer geändert werden.');
+      return;
+    }
+    if (isMe && checked && !prevVal){
+      cb.checked = prevVal;
+      msg('Du kannst dir selbst keine zusätzlichen Rechte geben.');
+      return;
+    }
+    if (checked && !myPerms[perm]){
+      cb.checked = prevVal;
+      msg('Du kannst nur Rechte vergeben, die du selbst besitzt.');
+      return;
+    }
+  }
 
   if (perm === 'access'){
     p.access = checked;
@@ -1362,7 +1405,18 @@ $('#rt-tbody').onclick = ev => {
   const mail = normEmail(bt.dataset.del);
   const b = store.books.find(x => x.id === rtBookId) || cur();
   const r = ensureRights(b);
-  const disp = (r.perms[mail] && r.perms[mail].name) || mail;
+  const target = r.perms[mail];
+  const isOwner = isBookOwner(b);
+  const meMail = currentUserEmail();
+  if (!isOwner && target && target.roleLabel === 'Besitzer'){
+    msg('Ein Besitzer kann nicht entfernt werden.');
+    return;
+  }
+  if (!isOwner && meMail && mail === meMail){
+    msg('Du kannst dich nicht selbst aus der Matrix entfernen.');
+    return;
+  }
+  const disp = (target && target.name) || mail;
   if (!confirm('Benutzer „' + disp + '“ (' + mail + ') aus dem Kassenbuch „' + b.name + '“ entfernen?')) return;
   delete r.perms[mail];
   r.updated = Date.now();
