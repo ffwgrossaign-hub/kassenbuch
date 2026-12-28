@@ -314,7 +314,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <dialog id="dlgRights">
   <div class="dlg">
     <h3>Benutzerkonten &amp; Rechte</h3>
-    <p class="hint">Alle im Kassenbuch eingeladenen Personen erscheinen hier mit ihrem Namen und Google-Konto. Vergib in der Matrix die jeweiligen Rollen und Rechte.</p>
+    <p class="hint">Alle im Kassenbuch eingeladenen Personen erscheinen hier mit ihrem Namen und Google-Konto. Die Rechte werden über die E-Mail-Adresse verknüpft und geräteübergreifend über Google Drive synchronisiert.</p>
 
     <div class="rights-top">
       <div>
@@ -364,7 +364,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <details><summary>Buchung ändern oder löschen</summary>
       <p>Tippe bei der Buchung auf <b>Bearbeiten</b>. Dort änderst du alle Angaben oder entfernst die Buchung mit <b>Löschen</b>. Ein Tipp auf die Zeile selbst ändert nichts.</p></details>
     <details><summary>Benutzerkonten &amp; Rechtematrix</summary>
-      <p>Unter <b>Menü → Kassenbücher → Zugriff (Google Drive)</b> lädst du Personen mit ihrem <b>Namen</b> und ihrer <b>Google-E-Mail-Adresse</b> ein. Alle eingeladenen Benutzer erscheinen automatisch in der Rechtematrix unter <b>Menü → Benutzerkonten &amp; Rechte</b>, wo du ihre Rechte (Zugriff, Lesen, Schreiben, Zuwendungsbestätigungen, Rechnungen) vergeben kannst.</p></details>
+      <p>Unter <b>Menü → Kassenbücher → Zugriff (Google Drive)</b> lädst du Personen mit ihrem <b>Namen</b> und ihrer <b>Google-E-Mail-Adresse</b> ein. Alle eingeladenen Benutzer erscheinen automatisch in der Rechtematrix unter <b>Menü → Benutzerkonten &amp; Rechte</b>, wo du ihre Rechte (Zugriff, Lesen, Schreiben, Zuwendungsbestätigungen, Rechnungen) vergeben kannst. Die Verknüpfung erfolgt über die E-Mail-Adresse und wird automatisch über Google Drive auf alle Geräte übertragen.</p></details>
     <details><summary>Vorgemerkt oder erledigt</summary>
       <p><b>Vorgemerkt</b> sind geplante Buchungen, bei denen noch kein Geld geflossen ist. Sie erscheinen gestrichelt und zählen nicht zum Saldo. Setze den Status auf <b>Erledigt</b>, sobald die Buchung erfolgt ist.</p></details>
     <details><summary>Umbuchung (Einzahlung, Abhebung)</summary>
@@ -378,7 +378,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <p>Die App merkt sich, wer eine Buchung angelegt, geändert oder gelöscht hat, und was sich geändert hat. Den Verlauf einer Buchung findest du in der Buchung, alle Einträge unter <b>Menü</b>, <b>Berichte und Export</b>, <b>Änderungsprotokoll</b>.</p></details>
     <details><summary>Zuwendungsbestätigung (Spendenquittung)</summary>
       <p>Zuwendungsbestätigungen gibt es nur in den Hauptkassen. Dort ist unter <b>Menü</b>, <b>Kassenbücher</b> der Schalter „Zuwendungsbestätigungen ausstellen“ eingeschaltet. Du kannst eine Bestätigung auf zwei Wegen erstellen: direkt über <b>+ Neu → + Zuwendungsbestätigung</b> (dabei wird automatisch eine erledigte Einnahme im Kassenbuch angelegt) oder nachträglich bei einer bereits gespeicherten, erledigten <b>Einnahme</b> über <b>Bearbeiten</b> → <b>Zuwendungsbestätigung erstellen</b>.</p>
-      <p>Finanzamt, Steuernummer, Bescheid (Freistellungsbescheid oder Feststellung nach § 60a AO), Zeitraum und Zweck pflegst du unter <b>Menü</b>, <b>Vereinseinstellungen</b>. Dort änderst du auch das Vereinslogo (App/Jahresbericht), das Briefkopf-Logo für die Zuwendungsbestätigung und das Kürzel der Nummerierung. Die Bestätigung wird der Buchung als PDF-Beleg angehängt und erscheint im Jahresbericht bei den Belegen. Jeder Verein zählt für sich, z. B. FFW-2026/001 und FV-2026/001. Die Bestätigung muss vor der Weitergabe unterschrieben werden.</p></details>
+      <p>Finanzamt, Steuernummer, Bescheid (Freistellungsbescheid oder Feststellung nach § 60a AO), Zeitraum und Zweck pflegst du global unter <b>Menü</b>, <b>Vereinseinstellungen</b>. Sie gelten automatisch für alle Kassenbücher und werden über Google Drive in der Datei <code>kassenbuchapp-config.json</code> synchronisiert.</p></details>
     <details><summary>Jahresbericht als PDF</summary>
       <p>Unter <b>Menü</b> und <b>Berichte und Export</b> tippst du auf <b>Jahresbericht (PDF)</b>, wählst Jahr und Konto und tippst auf <b>PDF erstellen</b>. Briefkopf, Name und Logo richten sich nach dem Verein des Kassenbuchs. Der Bericht enthält die Kassenstände, die Buchungsliste mit Nummern und Felder für die Unterschriften. Auf Wunsch hängt die App alle Belegfotos an, jeweils mit der Buchungsnummer. Dafür braucht die App beim ersten Mal Internet.</p></details>
     <details><summary>Abgleich</summary>
@@ -386,12 +386,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <details><summary>Mehrere Kassenbücher</summary>
       <p>Tippe oben auf den Namen des Kassenbuchs, um zwischen den vorhandenen Kassenbüchern zu wechseln. Unter <b>Menü</b> → <b>Kassenbücher</b> kannst du neue Kassenbücher anlegen oder über das Dropdown-Menü jedes beliebige Kassenbuch auswählen, um dessen Namen, Vereinszuordnung, Zuwendungen oder Zugriffe zu bearbeiten.</p></details>
     <details><summary>Zugriff und Synchronisierung</summary>
-      <p>Die Daten werden über Google Drive auf alle Geräte abgeglichen, automatisch etwa jede Minute und kurz nach jeder Buchung. Meldet die Kopfzeile einen Fehler, tippe auf <b>Sync</b>. Die Einstellungen findest du unter <b>Menü</b>, <b>Synchronisation (Google Drive)</b>.</p>
-      <p>Weitere Personen lädst du unter <b>Menü</b>, <b>Kassenbücher</b> mit Namen und Google-E-Mail-Adresse ein, entweder mit <b>Bearbeiten</b> oder mit <b>Nur lesen</b>. Sie erscheinen dann direkt in der Rechtematrix.</p></details>
+      <p>Die Daten werden über Google Drive auf alle Geräte abgeglichen, automatisch etwa jede Minute und kurz nach jeder Buchung. Die Vereinseinstellungen liegen zentral in <code>kassenbuchapp-config.json</code> und gelten für alle Kassenbücher. Meldet die Kopfzeile einen Fehler, tippe auf <b>Sync</b>. Die Einstellungen findest du unter <b>Menü</b>, <b>Synchronisation (Google Drive)</b>.</p></details>
     <details><summary>App auf dem Startbildschirm</summary>
       <p>Öffne die Adresse in Chrome, tippe oben rechts auf das Menü (drei Punkte) und dann auf <b>App installieren</b> bzw. <b>Zum Startbildschirm hinzufügen</b>.</p></details>
     <details><summary>Sichern und exportieren</summary>
-      <p>Unter <b>Menü</b> und <b>Datensicherung</b> speicherst du eine <b>Sicherung</b> aller Kassenbücher samt Fotos und spielst sie bei Bedarf wieder ein. Mit <b>CSV exportieren</b> (unter <b>Berichte und Export</b>) erhältst du die Buchungen des aktuellen Buchs für Excel.</p></details>
+      <p>Unter <b>Menü</b> und <b>Datensicherung</b> speicherst du eine <b>Sicherung</b> aller Kassenbücher samt globaler Vereinseinstellungen und Fotos und spielst sie bei Bedarf wieder ein. Mit <b>CSV exportieren</b> (unter <b>Berichte und Export</b>) erhältst du die Buchungen des aktuellen Buchs für Excel.</p></details>
     <p class="hint" id="help-contact" hidden>Fragen oder Probleme? Wende dich an<br><span id="help-name"></span><br><a id="help-mail"></a></p>
     <div class="acts"><button class="btn" id="help-close">Schließen</button></div>
   </div>
@@ -472,9 +471,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <h3>Menü</h3>
     <button class="menuitem" id="h-rights"><b>Benutzerkonten &amp; Rechte</b><small>Eingeladene Benutzer und ihre Rollen/Rechte in der Matrix verwalten</small></button>
     <button class="menuitem" id="h-book"><b>Kassenbücher</b><small id="h-book-sub"></small></button>
-    <button class="menuitem" id="h-vd"><b>Vereinseinstellungen</b><small id="h-vd-sub">Briefkopf, 2 Logos, Finanzamt, Zuwendungsbestätigung</small></button>
+    <button class="menuitem" id="h-vd"><b>Vereinseinstellungen</b><small id="h-vd-sub">Global für alle Kassenbücher: Briefkopf, 2 Logos, Finanzamt</small></button>
     <button class="menuitem" id="h-export"><b>Berichte und Export</b><small>Jahresbericht, Änderungsprotokoll, CSV</small></button>
-    <button class="menuitem" id="h-backup"><b>Datensicherung</b><small>Alle Kassenbücher sichern oder einspielen</small></button>
+    <button class="menuitem" id="h-backup"><b>Datensicherung</b><small>Alle Kassenbücher &amp; globale Einstellungen sichern oder einspielen</small></button>
     <button class="menuitem" id="h-sync"><b>Synchronisation (Google Drive)</b><small id="h-sync-sub"></small></button>
     <div class="acts"><button class="btn" id="s-close">Schließen</button></div>
   </div>
@@ -562,7 +561,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <option value="foerder">Förderverein</option>
       <option value="spielmann">Spielmannszug</option>
     </select>
-    <p class="hint">Diese Angaben erscheinen auf den Zuwendungsbestätigungen. Sie gelten für dieses Kassenbuch und werden mit synchronisiert. Ändern sie sich (z. B. neuer Bescheid), trägst du sie hier nach.</p>
+    <p class="hint">Diese Angaben werden <b>global für alle bestehenden und neuen Kassenbücher</b> gespeichert und zentral über Google Drive synchronisiert (<code>kassenbuchapp-config.json</code>).</p>
     <p class="hint" id="vd-verein" style="color:var(--ink);font-weight:600"></p>
     <h4>Logos</h4>
     <div class="logo-box">
@@ -654,7 +653,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
       <div class="acts" style="margin-top:8px">
         <label class="btn" id="vd-lh-pick">Briefbogen (PDF/PNG/JPG) hochladen<input type="file" accept="application/pdf,image/png,image/jpeg" id="vd-lh-file" hidden></label>
       </div>
-      <p class="hint">Die erste Seite eines PDF-Briefbogens wird beim Erstellen der Rechnung als gestochen scharfe Hintergrundebene verwendet. Die Datei wird sofort gespeichert.</p>
+      <p class="hint">Die erste Seite eines PDF-Briefbogens wird beim Erstellen der Rechnung als gestochen scharfe Hintergrundebene verwendet. Die Datei wird lokal gespeichert und beim Sync in den Google-Drive-Ordner hochgeladen.</p>
     </div>
     </div>
     <div class="acts"><button class="btn pri" id="vd-save">Speichern</button></div>
@@ -760,7 +759,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <dialog id="dlgBackup">
   <div class="dlg">
     <h3>Datensicherung</h3>
-    <p class="hint">Die Sicherung enthält alle Kassenbücher samt Belegfotos in einer Datei. Beim Einspielen werden vorhandene Daten ergänzt, nichts wird gelöscht.</p>
+    <p class="hint">Die Sicherung enthält alle Kassenbücher, die globalen Vereinseinstellungen samt Logos sowie alle Belegfotos in einer Datei. Beim Einspielen werden vorhandene Daten ergänzt, nichts wird gelöscht.</p>
     <div class="acts"><button class="btn" id="s-backup">Sicherung speichern</button></div>
     <div class="acts"><label class="btn">Sicherung einspielen<input type="file" accept=".json,application/json" id="s-restore" hidden></label></div>
     <p class="hint smsg" role="status"></p>
@@ -791,11 +790,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 (function(){
 'use strict';
 // Optional: Client-ID hier einmal eintragen, dann müssen die Mitglieder sie nicht eingeben.
-const DEFAULT_CLIENT_ID = '849292007473-lo0c3dab2s7g295m3dnlsptil34frng6.apps.googleusercontent.com';
+const DEFAULT_CLIENT_ID = '';
 
 const $ = s => document.querySelector(s);
 const LS = 'kassenbuch_v2', LC = 'kassenbuch_cfg', API = 'https://www.googleapis.com/drive/v3';
 const PREFIX = 'kassenbuchapp-';
+const CONFIG_FILE_NAME = 'kassenbuchapp-config.json';
 const CONTACT_NAME = 'FFW Großaign e.V. / Herr Xaver Brandl';
 const CONTACT_MAIL = 'info@ffw-grossaign.de';
 const ACC = {kasse:'Barkasse', giro:'Girokonto'};
@@ -814,9 +814,11 @@ const fmtDate = d => d ? d.split('-').reverse().join('.') : '';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 const safeParse = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch(e){ return d; } };
 
-/* ---------- Benutzerkonten & Rechte (ohne Beispiel-Benutzer) ---------- */
+/* ---------- E-Mail-basierte Benutzerkonten & Rechte ---------- */
 function ensureRights(b){
-  if (!b.rights || !b.rights.perms) b.rights = {updated: Date.now(), perms: {}};
+  if (!b.rights || !b.rights.perms || typeof b.rights.perms !== 'object'){
+    b.rights = {updated: Date.now(), perms: {}};
+  }
   return b.rights;
 }
 
@@ -833,55 +835,99 @@ function roleLabelFromPerms(p, fallback){
   return fallback || 'Eingeschränkt';
 }
 
+/**
+ * Speichert oder aktualisiert einen Benutzer direkt unter seiner normalisierten E-Mail-Adresse
+ * in b.rights.perms[email]. Dadurch werden Name, Rolle und alle Rechte automatisch über
+ * Google Drive an alle anderen Geräte und Benutzer synchronisiert.
+ */
 function upsertUserInBook(b, name, email, role, isOwner){
   const mail = normEmail(email);
   if (!mail) return null;
-  if (!Array.isArray(cfg.users)) cfg.users = [];
-  let u = cfg.users.find(x => normEmail(x.email) === mail);
-  const cleanName = String(name || '').trim() || mail;
-  if (!u){
-    u = {id:'u_' + uid(), name:cleanName, email:mail, roleLabel:''};
-    cfg.users.push(u);
-  } else if (cleanName && cleanName !== mail && (!u.name || u.name === mail)){
-    u.name = cleanName;
-  } else if (name && String(name).trim()){
-    u.name = String(name).trim();
-  }
-
   const r = ensureRights(b);
-  let p = r.perms[u.id];
+  const cleanName = String(name || '').trim();
+  let p = r.perms[mail];
   if (!p){
     if (isOwner || role === 'owner'){
-      p = {access:true, read:true, write:true, zb:true, re:true};
+      p = {name: cleanName || mail, roleLabel:'Besitzer', access:true, read:true, write:true, zb:true, re:true};
     } else if (role === 'writer'){
-      p = {access:true, read:true, write:true, zb:false, re:false};
+      p = {name: cleanName || mail, roleLabel:'Bearbeiten', access:true, read:true, write:true, zb:false, re:false};
     } else {
-      p = {access:true, read:true, write:false, zb:false, re:false};
+      p = {name: cleanName || mail, roleLabel:'Nur lesen', access:true, read:true, write:false, zb:false, re:false};
     }
-    r.perms[u.id] = p;
+    r.perms[mail] = p;
     r.updated = Date.now();
-  } else if (isOwner || role === 'owner'){
-    p.access = true; p.read = true; p.write = true; p.zb = true; p.re = true;
-    r.updated = Date.now();
-  } else if (role === 'writer'){
-    p.access = true; p.read = true; p.write = true;
-    r.updated = Date.now();
-  } else if (role === 'reader'){
-    p.access = true; p.read = true; p.write = false;
-    r.updated = Date.now();
+  } else {
+    let changed = false;
+    if (cleanName && cleanName !== mail && (!p.name || p.name === mail)){
+      p.name = cleanName;
+      changed = true;
+    } else if (cleanName && cleanName !== p.name && !isOwner){
+      p.name = cleanName;
+      changed = true;
+    }
+    if (isOwner || role === 'owner'){
+      if (!p.access || !p.read || !p.write || !p.zb || !p.re || p.roleLabel !== 'Besitzer'){
+        p.access = true; p.read = true; p.write = true; p.zb = true; p.re = true;
+        p.roleLabel = 'Besitzer';
+        changed = true;
+      }
+    } else if (role === 'writer' && (!p.access || !p.read || !p.write)){
+      p.access = true; p.read = true; p.write = true;
+      changed = true;
+    } else if (role === 'reader' && (!p.access || !p.read)){
+      p.access = true; p.read = true;
+      changed = true;
+    }
+    if (changed) r.updated = Date.now();
   }
-  u.roleLabel = isOwner || role === 'owner' ? 'Besitzer' : roleLabelFromPerms(p);
-  return u;
+  if (p.roleLabel !== 'Besitzer'){
+    p.roleLabel = roleLabelFromPerms(p);
+  }
+  return {email: mail, ...p};
 }
 
-function currentUser(){
-  if (!Array.isArray(cfg.users)) cfg.users = [];
-  const mail = normEmail(cfg.userEmail);
-  if (mail){
-    const found = cfg.users.find(u => normEmail(u.email) === mail);
-    if (found) return found;
+/**
+ * Migriert alte lokale cfg.users / Zufalls-ID-Schlüssel (u_...) in b.rights.perms
+ * auf E-Mail-Adressen als Schlüssel.
+ */
+function migrateLegacyRights(bookList, legacyUsers){
+  const byId = new Map();
+  if (Array.isArray(legacyUsers)){
+    for (const u of legacyUsers){
+      if (u && u.id && u.email) byId.set(u.id, u);
+    }
   }
-  return null;
+  for (const b of bookList){
+    const r = ensureRights(b);
+    const oldKeys = Object.keys(r.perms);
+    let migrated = false;
+    for (const k of oldKeys){
+      if (k.includes('@')) continue; // bereits E-Mail-Schlüssel
+      const entry = r.perms[k];
+      const u = byId.get(k);
+      if (u && u.email){
+        const mail = normEmail(u.email);
+        if (mail && !r.perms[mail]){
+          r.perms[mail] = {
+            name: String(u.name || mail).trim(),
+            roleLabel: u.roleLabel || roleLabelFromPerms(entry),
+            access: !!entry.access,
+            read: !!entry.read,
+            write: !!entry.write,
+            zb: !!entry.zb,
+            re: !!entry.re
+          };
+        }
+      }
+      delete r.perms[k];
+      migrated = true;
+    }
+    if (migrated) r.updated = Date.now();
+  }
+}
+
+function currentUserEmail(){
+  return normEmail(cfg.userEmail);
 }
 
 function currentUserDisplay(){
@@ -892,13 +938,13 @@ function currentUserDisplay(){
 }
 
 function userPerms(b){
-  const u = currentUser();
-  if (!u){
-    // Lokal ohne Google-Login oder noch nicht in Matrix gelistet: volle Rechte (außer Drive meldet canEdit === false)
+  const mail = currentUserEmail();
+  if (!mail){
+    // Lokal ohne Google-Login: volle Rechte (außer Drive meldet canEdit === false)
     return {access:true, read:true, write:b.canEdit !== false, zb:true, re:true};
   }
   const r = ensureRights(b);
-  return r.perms[u.id] || {access:true, read:true, write:b.canEdit !== false, zb:true, re:true};
+  return r.perms[mail] || {access:true, read:true, write:b.canEdit !== false, zb:true, re:true};
 }
 
 const canAccessBook = b => userPerms(b).access !== false;
@@ -927,33 +973,42 @@ function loadStore(){
   if (!s || !s.books || !s.books.length){
     const old = safeParse('kassenbuch_v1', null);
     const b = mkBook('Kassenbuch', old);
-    s = {books:[b], current:b.id};
+    s = {books:[b], current:b.id, globalZb:{updated:0}};
+  }
+  if (!s.globalZb || typeof s.globalZb !== 'object'){
+    s.globalZb = {updated:0};
+    // Einmalige Übernahme vorhandener Vereinseinstellungen aus bestehenden Kassenbüchern
+    let latestTs = 0;
+    for (const b of s.books){
+      if (b.zb && (b.zb.updated || 0) >= latestTs){
+        latestTs = b.zb.updated || 0;
+        for (const k of ['haupt','foerder','spielmann']){
+          if (b.zb[k]) s.globalZb[k] = Object.assign({}, b.zb[k]);
+        }
+        s.globalZb.updated = latestTs;
+      }
+    }
   }
   return s;
 }
+
 let cfg = safeParse(LC, {hidden:[]});
 cfg.hidden = cfg.hidden || [];
-// Alte Beispiel-Benutzer aus früheren Versionen bereinigen
-if (Array.isArray(cfg.users)){
-  const legacyIds = new Set(['u_max', 'u_erika', 'u_anna']);
-  const legacyMails = new Set(['kassier@ffw-grossaign.de', 'pruefer@ffw-grossaign.de', 'schriftfuehrer@ffw-grossaign.de']);
-  cfg.users = cfg.users.filter(u => u && !legacyIds.has(u.id) && !legacyMails.has(normEmail(u.email)));
-} else {
-  cfg.users = [];
-}
+const legacyUsers = Array.isArray(cfg.users) ? cfg.users : [];
 delete cfg.activeUserId;
 
 let store = loadStore();
 store.books.forEach(b => {
   b.entries.forEach(normEntry);
   ensureRights(b);
-  // Alte Beispiel-Benutzer-IDs aus der Rechtematrix entfernen
-  for (const id of ['u_max', 'u_erika', 'u_anna']){
-    if (b.rights && b.rights.perms && id in b.rights.perms){
-      delete b.rights.perms[id];
-    }
-  }
 });
+// Alte Zufalls-IDs in b.rights.perms auf E-Mail-Schlüssel migrieren
+if (legacyUsers.length){
+  migrateLegacyRights(store.books, legacyUsers);
+  delete cfg.users;
+  saveCfg();
+}
+
 let acc = 'all', stat = 'all', editId = null;
 
 const cur = () => store.books.find(b => b.id===store.current) || store.books[0];
@@ -987,8 +1042,10 @@ function lines(e){
 }
 
 const who = () => {
-  const u = currentUser();
-  return (u && u.name) || cfg.userName || cfg.userEmail || 'Lokal';
+  const mail = currentUserEmail();
+  const r = ensureRights(cur());
+  if (mail && r.perms[mail] && r.perms[mail].name) return r.perms[mail].name;
+  return cfg.userName || cfg.userEmail || 'Lokal';
 };
 function stamp(e, w){
   if (!Array.isArray(e.log)) e.log = [];
@@ -1084,7 +1141,6 @@ function render(){
   const canZ = zbOn(b) && canZbBook(b);
   const canR = reOn(b) && canReBook(b);
   const ro = !canW;
-  const u = currentUser();
 
   closeFab();
   document.body.classList.toggle('ro', ro);
@@ -1101,7 +1157,10 @@ function render(){
   $('#no-access-box').hidden = hasAccess;
   $('#app-content').hidden = !hasAccess;
   if (!hasAccess){
-    $('#no-access-text').textContent = 'Kein Zugriff auf dieses Kassenbuch für ' + (u ? u.name : currentUserDisplay()) + '. Bitte Kassenbuch wechseln oder Rechte prüfen.';
+    const mail = currentUserEmail();
+    const r = ensureRights(b);
+    const uname = (mail && r.perms[mail] && r.perms[mail].name) || currentUserDisplay();
+    $('#no-access-text').textContent = 'Kein Zugriff auf dieses Kassenbuch für ' + uname + '. Bitte Kassenbuch wechseln oder Rechte prüfen.';
     return;
   }
 
@@ -1211,7 +1270,7 @@ function renderRecon(b, live){
   $('#recon').innerHTML = html;
 }
 
-/* ---------- Rechtematrix (Benutzerkonten & Rechte) ---------- */
+/* ---------- Rechtematrix (E-Mail-basiert, synchronisiert über Drive) ---------- */
 let rtBookId = null;
 
 function openRights(){
@@ -1235,29 +1294,30 @@ function renderRights(){
     (reAllowed ? 'Rechnungen: aktiv' : 'Rechnungen: inaktiv') +
     ' (Einstellbar unter Menü → Kassenbücher).';
 
-  const bookUsers = (cfg.users || []).filter(u => r.perms && u.id in r.perms);
-  if (!bookUsers.length){
+  const emails = Object.keys(r.perms || {}).filter(k => k.includes('@')).sort();
+  if (!emails.length){
     $('#rt-tbody').innerHTML = '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">Noch keine eingeladenen Benutzer für dieses Kassenbuch.<br>Lade Personen unter <b>Menü → Kassenbücher → Zugriff (Google Drive)</b> mit Namen und Google-Konto ein.</td></tr>';
     return;
   }
 
-  const meMail = normEmail(cfg.userEmail);
-  $('#rt-tbody').innerHTML = bookUsers.map(u => {
-    const p = r.perms[u.id] || {access:false, read:false, write:false, zb:false, re:false};
-    const isMe = meMail && normEmail(u.email) === meMail;
-    const roleTxt = u.roleLabel || roleLabelFromPerms(p);
-    return `<tr data-uid="${esc(u.id)}">
+  const meMail = currentUserEmail();
+  $('#rt-tbody').innerHTML = emails.map(mail => {
+    const p = r.perms[mail] || {name:mail, access:false, read:false, write:false, zb:false, re:false};
+    const isMe = meMail && mail === meMail;
+    const dispName = p.name || mail;
+    const roleTxt = p.roleLabel || roleLabelFromPerms(p);
+    return `<tr data-email="${esc(mail)}">
       <td>
-        <div class="u-name">${esc(u.name)}${isMe ? ' <small style="color:var(--accent)">(Du)</small>' : ''}</div>
-        <div class="u-mail">${esc(u.email || '—')}</div>
+        <div class="u-name">${esc(dispName)}${isMe ? ' <small style="color:var(--accent)">(Du)</small>' : ''}</div>
+        <div class="u-mail">${esc(mail)}</div>
         ${roleTxt ? `<span class="u-role">${esc(roleTxt)}</span>` : ''}
       </td>
-      <td><input type="checkbox" data-p="access" ${p.access ? 'checked' : ''} aria-label="Zugriff für ${esc(u.name)}"></td>
-      <td><input type="checkbox" data-p="read" ${p.read ? 'checked' : ''} ${!p.access ? 'disabled' : ''} aria-label="Leserechte für ${esc(u.name)}"></td>
-      <td><input type="checkbox" data-p="write" ${p.write ? 'checked' : ''} aria-label="Schreibrechte für ${esc(u.name)}"></td>
-      <td><input type="checkbox" data-p="zb" ${p.zb ? 'checked' : ''} ${!p.access ? 'disabled' : ''} aria-label="Zuwendungsbestätigungen für ${esc(u.name)}"></td>
-      <td><input type="checkbox" data-p="re" ${p.re ? 'checked' : ''} ${!p.access ? 'disabled' : ''} aria-label="Rechnungen für ${esc(u.name)}"></td>
-      <td><button class="del-u" data-del="${esc(u.id)}" title="Benutzer aus diesem Kassenbuch entfernen">Entfernen</button></td>
+      <td><input type="checkbox" data-p="access" ${p.access ? 'checked' : ''} aria-label="Zugriff für ${esc(dispName)}"></td>
+      <td><input type="checkbox" data-p="read" ${p.read ? 'checked' : ''} ${!p.access ? 'disabled' : ''} aria-label="Leserechte für ${esc(dispName)}"></td>
+      <td><input type="checkbox" data-p="write" ${p.write ? 'checked' : ''} aria-label="Schreibrechte für ${esc(dispName)}"></td>
+      <td><input type="checkbox" data-p="zb" ${p.zb ? 'checked' : ''} ${!p.access ? 'disabled' : ''} aria-label="Zuwendungsbestätigungen für ${esc(dispName)}"></td>
+      <td><input type="checkbox" data-p="re" ${p.re ? 'checked' : ''} ${!p.access ? 'disabled' : ''} aria-label="Rechnungen für ${esc(dispName)}"></td>
+      <td><button class="del-u" data-del="${esc(mail)}" title="Benutzer aus diesem Kassenbuch entfernen">Entfernen</button></td>
     </tr>`;
   }).join('');
 }
@@ -1267,10 +1327,10 @@ $('#rt-book').onchange = ev => { rtBookId = ev.target.value; renderRights(); };
 $('#rt-tbody').onchange = ev => {
   const cb = ev.target.closest('input[data-p]'); if (!cb) return;
   const tr = cb.closest('tr'); if (!tr) return;
-  const uid_ = tr.dataset.uid, perm = cb.dataset.p, checked = cb.checked;
+  const mail = normEmail(tr.dataset.email), perm = cb.dataset.p, checked = cb.checked;
   const b = store.books.find(x => x.id === rtBookId) || cur();
   const r = ensureRights(b);
-  const p = r.perms[uid_] || {access:false, read:false, write:false, zb:false, re:false};
+  const p = r.perms[mail] || {name:mail, access:false, read:false, write:false, zb:false, re:false};
 
   if (perm === 'access'){
     p.access = checked;
@@ -1290,31 +1350,22 @@ $('#rt-tbody').onchange = ev => {
     if (checked) p.access = true;
   }
 
-  r.perms[uid_] = p;
+  if (p.roleLabel !== 'Besitzer') p.roleLabel = roleLabelFromPerms(p);
+  r.perms[mail] = p;
   r.updated = Date.now();
-  const u = (cfg.users || []).find(x => x.id === uid_);
-  if (u && u.roleLabel !== 'Besitzer') u.roleLabel = roleLabelFromPerms(p);
-  saveCfg();
   save();
   renderRights();
 };
 
 $('#rt-tbody').onclick = ev => {
   const bt = ev.target.closest('button[data-del]'); if (!bt) return;
-  const uid_ = bt.dataset.del;
+  const mail = normEmail(bt.dataset.del);
   const b = store.books.find(x => x.id === rtBookId) || cur();
-  const u = (cfg.users || []).find(x => x.id === uid_);
-  if (!confirm('Benutzer „' + (u ? u.name : '') + '“ aus dem Kassenbuch „' + b.name + '“ entfernen?')) return;
-  if (b.rights && b.rights.perms){
-    delete b.rights.perms[uid_];
-    b.rights.updated = Date.now();
-  }
-  // Falls der Benutzer in keinem Kassenbuch mehr vorkommt, auch aus cfg.users entfernen
-  const usedAnywhere = store.books.some(bk => bk.rights && bk.rights.perms && uid_ in bk.rights.perms);
-  if (!usedAnywhere){
-    cfg.users = (cfg.users || []).filter(x => x.id !== uid_);
-    saveCfg();
-  }
+  const r = ensureRights(b);
+  const disp = (r.perms[mail] && r.perms[mail].name) || mail;
+  if (!confirm('Benutzer „' + disp + '“ (' + mail + ') aus dem Kassenbuch „' + b.name + '“ entfernen?')) return;
+  delete r.perms[mail];
+  r.updated = Date.now();
   save();
   renderRights();
   msg('Benutzer aus diesem Kassenbuch entfernt.');
@@ -1324,7 +1375,7 @@ $('#rt-close').onclick = () => $('#dlgRights').close();
 $('#na-books').onclick = () => { $('#b-books').click(); };
 $('#na-rights').onclick = () => { openRights(); };
 
-/* ---------- Belegfotos ---------- */
+/* ---------- Belegfotos & Briefbögen (IndexedDB) ---------- */
 let editFotos = [], imgUrls = [];
 const idb = new Promise((res, rej) => {
   try {
@@ -1674,7 +1725,7 @@ const msg = t => {
 };
 function hub(){
   $('#h-book-sub').textContent = 'Neues Kassenbuch anlegen, wechseln, Verein, Zugriff & entfernen („' + cur().name + '“)';
-  $('#h-vd-sub').textContent = VEREIN[bookKey(cur())] + (zbOn(cur()) ? ': Briefkopf, 2 Logos, Finanzamt, Zuwendungsbestätigung' : ': Briefkopf und 2 Logos');
+  $('#h-vd-sub').textContent = VEREIN[bookKey(cur())] + (zbOn(cur()) ? ' (global): Briefkopf, 2 Logos, Finanzamt, Zuwendungsbestätigung' : ' (global): Briefkopf und 2 Logos');
   $('#h-sync-sub').textContent = cfg.drive ? 'Verbunden' + (cfg.userName ? ' als ' + cfg.userName : '') : 'Nicht verbunden';
   $('#dlg2').showModal();
 }
@@ -1715,7 +1766,6 @@ $('#nb-create').onclick = () => {
   store.current = nb.id;
   editBookId = nb.id;
   acc = 'all'; stat = 'all'; $('#statfilter').value = 'all';
-  saveCfg();
   save();
   openBookDlg();
   msg('Neues Kassenbuch „' + name + '“ wurde angelegt und geöffnet.');
@@ -1847,6 +1897,76 @@ async function uploadBelege(b, H){
   return any;
 }
 
+/**
+ * Lädt lokal gespeicherte Briefbögen (Rechnungen) ohne fileId in den Drive-Ordner
+ * des angegebenen Kassenbuchs hoch, damit andere Geräte sie bei Bedarf nachladen können.
+ */
+async function uploadLetterheads(folderId, H){
+  if (!folderId || !store.globalZb) return false;
+  let any = false;
+  for (const k of ['haupt','foerder','spielmann']){
+    const pr = store.globalZb[k];
+    if (!pr || !Array.isArray(pr.letterheads)) continue;
+    for (const lh of pr.letterheads){
+      if (lh.fileId || !lh.key) continue;
+      let blob = null;
+      try { blob = await idbGet(lh.key); } catch(x){}
+      if (!blob) continue;
+      const isPdf = lh.type === 'pdf';
+      const mime = isPdf ? 'application/pdf' : (blob.type || 'image/png');
+      const ext = isPdf ? '.pdf' : (/jpe?g/i.test(mime) ? '.jpg' : '.png');
+      lh.fileId = await driveCreate(H, {name:'briefbogen-' + lh.key + ext, parents:[folderId]}, blob, mime);
+      any = true;
+    }
+  }
+  if (any){
+    store.globalZb.updated = Date.now();
+  }
+  return any;
+}
+
+/**
+ * Synchronisiert die zentrale Datei kassenbuchapp-config.json mit store.globalZb
+ * per updated-Zeitstempel über Google Drive.
+ */
+async function syncGlobalConfig(H){
+  const q = `name='${CONFIG_FILE_NAME}' and trashed=false`;
+  const r = await fetch(`${API}/files?fields=files(id,name,parents)&pageSize=10&q=${encodeURIComponent(q)}`, {headers:H});
+  if (!r.ok) return;
+  const files = (await r.json()).files || [];
+  let fileId = cfg.configFileId || (files[0] && files[0].id) || null;
+  if (!fileId && files.length === 0){
+    const targetFolder = (cur() && cur().folderId) ? [cur().folderId] : undefined;
+    if (targetFolder) await uploadLetterheads(targetFolder[0], H);
+    const meta = targetFolder ? {name:CONFIG_FILE_NAME, mimeType:'application/json', parents:targetFolder} : {name:CONFIG_FILE_NAME, mimeType:'application/json'};
+    fileId = await driveCreate(H, meta, JSON.stringify({globalZb:store.globalZb}), 'application/json');
+    cfg.configFileId = fileId; saveCfg();
+    return;
+  }
+  if (fileId){
+    cfg.configFileId = fileId; saveCfg();
+    const cr = await fetch(`${API}/files/${fileId}?alt=media`, {headers:H});
+    if (cr.ok){
+      const remoteCfg = await cr.json();
+      const rgz = (remoteCfg && remoteCfg.globalZb) || {};
+      const ru = rgz.updated || 0;
+      const lu = (store.globalZb && store.globalZb.updated) || 0;
+      let needUpload = false;
+      if (ru > lu){
+        store.globalZb = rgz;
+      } else if (lu > ru){
+        needUpload = true;
+      }
+      const targetFolder = (cur() && cur().folderId) || (files[0] && files[0].parents && files[0].parents[0]) || null;
+      if (targetFolder && await uploadLetterheads(targetFolder, H)) needUpload = true;
+      if (needUpload){
+        await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`,
+          {method:'PATCH', headers:{...H,'Content-Type':'application/json'}, body:JSON.stringify({globalZb:store.globalZb})});
+      }
+    }
+  }
+}
+
 async function syncBook(b, H, full){
   if (!b.fileId){
     if (!b.folderId){
@@ -1902,6 +2022,7 @@ async function sync(interactive, only){
       const blank = store.books.length === 1 && store.books[0].name === 'Kassenbuch' && !store.books[0].entries.length && !store.books[0].fileId ? store.books[0] : null;
       let found = 0;
       for (const f of (await r.json()).files || []){
+        if (f.name === CONFIG_FILE_NAME) continue; // globale Config wird separat synchronisiert
         if (!f.name.startsWith(PREFIX) || cfg.hidden.includes(f.id) || store.books.some(b => b.fileId===f.id)) continue;
         const c = await fetch(`${API}/files/${f.id}?alt=media`, {headers:H});
         if (!c.ok) continue;
@@ -1920,8 +2041,11 @@ async function sync(interactive, only){
     for (const b of (only ? [only] : [...store.books])){
       try { await syncBook(b, H, !only); } catch(e){ errors.push(e.message); }
     }
+    // Globale Vereinseinstellungen & Briefbögen-Upload synchronisieren
+    try { await syncGlobalConfig(H); } catch(e){ errors.push('Config-Sync: ' + e.message); }
     persist(); render();
     if ($('#dlgBooks').open) renderBooks();
+    if ($('#dlgRights').open) renderRights();
     setState(errors.length ? errors[0] : 'Synchronisiert um ' + new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}));
   } catch(e){
     if (!interactive) authFailed = true;
@@ -1954,14 +2078,13 @@ $('#s-off').onclick = () => {
 };
 $('#s-share').onclick = async () => {
   const name = $('#s-share-name').value.trim();
-  const mail = $('#s-mail').value.trim();
+  const mail = normEmail($('#s-mail').value);
   const role = getRadio('prole');
   if (!name){ $('#s-share-name').focus(); msg('Bitte den Namen der Person eingeben.'); return; }
   if (!/^\S+@\S+\.\S+$/.test(mail)){ $('#s-mail').focus(); msg('Bitte eine gültige E-Mail-Adresse eingeben.'); return; }
   const b = editBook();
-  // Immer direkt in die lokale Rechtematrix aufnehmen
+  // Direkt unter E-Mail-Adresse in b.rights.perms aufnehmen (wird über Drive synchronisiert)
   upsertUserInBook(b, name, mail, role, false);
-  saveCfg();
   save();
   if (!cfg.drive){
     $('#s-share-name').value = '';
@@ -1984,7 +2107,7 @@ $('#s-share').onclick = async () => {
 const ROLES = {owner:'Besitzer', writer:'Bearbeiten', reader:'Nur lesen', commenter:'Kommentieren'};
 async function loadPerms(){
   const L = $('#perm-list'), b = editBook();
-  if (!cfg.drive){ L.textContent = 'Nicht mit Drive verbunden. Eingeladene Personen werden lokal in der Rechtematrix gespeichert.'; return; }
+  if (!cfg.drive){ L.textContent = 'Nicht mit Drive verbunden. Eingeladene Personen werden in der Rechtematrix dieses Kassenbuchs gespeichert.'; return; }
   if (!b.fileId){ L.textContent = 'Wird beim nächsten Sync in Drive angelegt.'; return; }
   L.textContent = 'Wird geladen …';
   try {
@@ -1992,14 +2115,14 @@ async function loadPerms(){
     const r = await fetch(`${API}/files/${b.folderId || b.fileId}/permissions?fields=permissions(id,emailAddress,displayName,role)`, {headers:H});
     if (!r.ok) throw new Error('Fehler ' + r.status);
     const ps = (await r.json()).permissions || [];
-    // Drive-Berechtigungen automatisch mit Rechtematrix abgleichen
+    // Drive-Berechtigungen automatisch per E-Mail mit Rechtematrix abgleichen
     let changed = false;
     for (const p of ps){
       if (!p.emailAddress) continue;
       upsertUserInBook(b, p.displayName || p.emailAddress, p.emailAddress, p.role, p.role === 'owner');
       changed = true;
     }
-    if (changed){ saveCfg(); persist(); }
+    if (changed) persist();
     L.innerHTML = ps.map(p => `<div class="perm"><span>${esc(p.displayName || p.emailAddress || 'Unbekannt')}<br><small>${esc(p.emailAddress || '')} · ${ROLES[p.role] || p.role}</small></span>${p.role !== 'owner' && b.canShare !== false ? `<button data-pid="${p.id}">Entziehen</button>` : ''}</div>`).join('') || 'Niemand.';
   } catch(e){ L.textContent = 'Zugriffe nicht lesbar (' + e.message + '). Erst „Sync“ tippen und das Menü erneut öffnen.'; }
 }
@@ -2037,18 +2160,17 @@ async function buildBackup(){
     const {canEdit, canShare, ...rest} = b;
     books.push({...rest, fotos});
   }
-  return JSON.stringify({app:'kassenbuch', version:1, created:new Date().toISOString(), books, users:cfg.users});
+  return JSON.stringify({app:'kassenbuch', version:2, created:new Date().toISOString(), globalZb:store.globalZb, books});
 }
 
 async function restoreBackup(text){
   let d;
   try { d = JSON.parse(text); } catch(e){ throw new Error('Die Datei ist keine gültige Sicherung.'); }
   if (!d || d.app !== 'kassenbuch' || !Array.isArray(d.books)) throw new Error('Die Datei ist keine Kassenbuch-Sicherung.');
-  if (Array.isArray(d.users) && d.users.length){
-    for (const ru of d.users){
-      if (ru && ru.id && !cfg.users.some(x => x.id === ru.id)) cfg.users.push(ru);
+  if (d.globalZb && typeof d.globalZb === 'object'){
+    if ((d.globalZb.updated || 0) >= ((store.globalZb && store.globalZb.updated) || 0)){
+      store.globalZb = d.globalZb;
     }
-    saveCfg();
   }
   const blank = store.books.length === 1 && !store.books[0].entries.length && !store.books[0].fileId ? store.books[0] : null;
   let nb = 0, ne = 0;
@@ -2083,6 +2205,9 @@ async function restoreBackup(text){
     for (const [k, u] of Object.entries(rb.fotos || rb.belege || {})){
       try { if (!(await idbGet(k))) await idbPut(k, dataUrlToBlob(u)); } catch(x){}
     }
+  }
+  if (Array.isArray(d.users) && d.users.length){
+    migrateLegacyRights(store.books, d.users);
   }
   if (blank && nb > 0) store.books = store.books.filter(x => x !== blank);
   if (!store.books.find(x => x.id === store.current)) store.current = store.books[0].id;
@@ -2438,7 +2563,7 @@ $('#r-go').onclick = async () => {
   finally { btn.disabled = false; }
 };
 
-/* ---------- Zuwendungsbestätigung ---------- */
+/* ---------- Zuwendungsbestätigung & Globale Vereinseinstellungen ---------- */
 const ZB_TEXT = {
   titel: 'Bestätigung über Geldzuwendungen / Mitgliedsbeitrag',
   untertitel: 'im Sinne des § 10b des Einkommensteuergesetzes an eine der in § 5 Abs. 1 Nr. 9 des Körperschaftsteuergesetzes bezeichneten Körperschaften, Personenvereinigungen oder Vermögensmassen',
@@ -2462,10 +2587,12 @@ const ZB_DEFAULTS = {
 };
 
 function zbProfile(b, key){
+  const globalProfile = (store.globalZb && store.globalZb[key]) || null;
+  const legacyBookProfile = (b && b.zb && b.zb[key]) || null;
   return Object.assign({strasse:'Ranklweg 3', ort:'93458 Großaign', nachweis:'freistellung', finanzamt:'', steuernr:'',
     bescheid:'', zeitraum:'', feststellung:'', zweck:'', zweckSatzung:'', ortSig:'Großaign', unterz:'', nrPrefix:'',
     reNrPrefix:'', taxMode:'kleinunternehmer', payTerm:'Zahlbar innerhalb von 14 Tagen ohne Abzug.', letterheads:[], logo:'', logoZb:''},
-    ZB_DEFAULTS[key], (b.zb && b.zb[key]) || {});
+    ZB_DEFAULTS[key], globalProfile || legacyBookProfile || {});
 }
 function zbMissing(pr){
   const req = [['finanzamt','Finanzamt'], ['steuernr','Steuernummer'], ['zweck','Steuerbegünstigter Zweck']].concat(
@@ -2655,7 +2782,7 @@ function renderVdLetterheads(){
   const box = $('#vd-lh-list');
   if (!list.length){ box.textContent = 'Noch keine Briefbögen hochgeladen.'; return; }
   box.innerHTML = list.map((lh, i) =>
-    `<div class="lh-row"><span><b>${esc(lh.name)}</b> <small>(${lh.type === 'pdf' ? 'PDF' : 'Bild'})</small></span>${ro ? '' : `<button data-lh-del="${i}">Entfernen</button>`}</div>`
+    `<div class="lh-row"><span><b>${esc(lh.name)}</b> <small>(${lh.type === 'pdf' ? 'PDF' : 'Bild'}${lh.fileId ? ' · in Drive' : ' · lokal'})</small></span>${ro ? '' : `<button data-lh-del="${i}">Entfernen</button>`}</div>`
   ).join('');
 }
 function vdLoad(key){
@@ -2684,7 +2811,10 @@ function vdSave(){
   const old = zbProfile(b, vdKey);
   vals.letterheads = old.letterheads || [];
   if (Object.keys(vals).every(k => k === 'letterheads' || vals[k] === (old[k] == null ? '' : old[k]))) return false;
-  b.zb = b.zb || {}; b.zb[vdKey] = vals; b.zb.updated = Date.now();
+  // Global in store.globalZb speichern -> gilt sofort für alle bestehenden und neuen Kassenbücher
+  store.globalZb = store.globalZb || {};
+  store.globalZb[vdKey] = vals;
+  store.globalZb.updated = Date.now();
   save(); return true;
 }
 $('#vd-lh-file').onchange = async ev => {
@@ -2695,14 +2825,14 @@ $('#vd-lh-file').onchange = async ev => {
     const key = 'lh_' + uid();
     await idbPut(key, f);
     const b = cur(), pr = zbProfile(b, vdKey);
-    const list = [...(pr.letterheads || []), {id:uid(), name:lhName, type:isPdf ? 'pdf' : 'img', key}];
-    b.zb = b.zb || {};
-    b.zb[vdKey] = Object.assign({}, pr, {letterheads:list});
-    b.zb.updated = Date.now();
+    const list = [...(pr.letterheads || []), {id:uid(), name:lhName, type:isPdf ? 'pdf' : 'img', key, fileId:null}];
+    store.globalZb = store.globalZb || {};
+    store.globalZb[vdKey] = Object.assign({}, pr, {letterheads:list});
+    store.globalZb.updated = Date.now();
     $('#vd-lh-name').value = '';
     save();
     renderVdLetterheads();
-    msg('Briefbogen „' + lhName + '“ wurde gespeichert.');
+    msg('Briefbogen „' + lhName + '“ wurde global gespeichert.');
   } catch(err){ msg('Briefbogen konnte nicht gespeichert werden: ' + err.message); }
 };
 $('#vd-lh-list').onclick = ev => {
@@ -2713,9 +2843,9 @@ $('#vd-lh-list').onclick = ev => {
   if (!list[i]) return;
   if (!confirm('Briefbogen „' + list[i].name + '“ entfernen?')) return;
   list.splice(i, 1);
-  b.zb = b.zb || {};
-  b.zb[vdKey] = Object.assign({}, pr, {letterheads:list});
-  b.zb.updated = Date.now();
+  store.globalZb = store.globalZb || {};
+  store.globalZb[vdKey] = Object.assign({}, pr, {letterheads:list});
+  store.globalZb.updated = Date.now();
   save();
   renderVdLetterheads();
   msg('Briefbogen entfernt.');
@@ -2723,7 +2853,7 @@ $('#vd-lh-list').onclick = ev => {
 function openVd(){ vdLoad(bookKey(cur())); }
 $('#vd-select').onchange = ev => { vdLoad(ev.target.value); msg(''); };
 document.querySelectorAll('input[name=vdn]').forEach(r => { r.onchange = () => vdMode(getRadio('vdn')); });
-$('#vd-save').onclick = () => msg(vdSave() ? 'Einstellungen für ' + VEREIN[vdKey] + ' gespeichert.' : 'Keine Änderungen.');
+$('#vd-save').onclick = () => msg(vdSave() ? 'Globale Einstellungen für ' + VEREIN[vdKey] + ' gespeichert.' : 'Keine Änderungen.');
 
 function logoFromFile(file){
   return new Promise((res, rej) => {
@@ -3128,7 +3258,9 @@ $('#re-go').onclick = async () => {
   const lhId = $('#re-lh').value;
   const lhMeta = (pr.letterheads || []).find(x => x.id === lhId) || null;
   let lhBlob = null;
-  if (lhMeta){ try { lhBlob = await idbGet(lhMeta.key); } catch(e){} }
+  if (lhMeta){
+    lhBlob = await fotoBlob(lhMeta); // lädt lokal aus IndexedDB oder bei Bedarf aus Google Drive
+  }
 
   const reData = {
     nr, vorlage:key, date, ldate:$('#re-ldate').value,
