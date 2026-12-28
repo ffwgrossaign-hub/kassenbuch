@@ -791,7 +791,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 (function(){
 'use strict';
 // Optional: Client-ID hier einmal eintragen, dann müssen die Mitglieder sie nicht eingeben.
-const DEFAULT_CLIENT_ID = '849292007473-lo0c3dab2s7g295m3dnlsptil34frng6.apps.googleusercontent.com';
+const DEFAULT_CLIENT_ID = '';
 
 const $ = s => document.querySelector(s);
 const LS = 'kassenbuch_v2', LC = 'kassenbuch_cfg', API = 'https://www.googleapis.com/drive/v3';
@@ -2255,6 +2255,13 @@ async function fotoBlob(f){
   return blob;
 }
 
+async function loadPngForPdf(src) {
+  if (typeof src === 'string' && src.startsWith('data:')) return src;
+  const res = await fetch(src);
+  if (!res.ok) throw new Error('Logo konnte nicht geladen werden: ' + src);
+  return await res.arrayBuffer();
+}
+
 async function generateReport(opt, progress){
   await loadPdfLib();
   const {PDFDocument, StandardFonts, rgb} = window.PDFLib;
@@ -2289,7 +2296,7 @@ async function generateReport(opt, progress){
 
   newPage();
   const pr = zbProfile(b, bookKey(b));
-  const logo = await doc.embedPng(pr.logo || LOGO_PDF);
+  const logo = await doc.embedPng(await loadPngForPdf(pr.logo || LOGO_PDF));
   let lh = 66, lw = logo.width * lh / logo.height;
   if (lw > 120){ lw = 120; lh = lw * logo.height / logo.width; }
   const tx = M + lw + 16;
@@ -2550,7 +2557,7 @@ async function buildZbPdf(z, duplicate, logoSrc){
     }
   };
 
-  const logo = await doc.embedPng(logoSrc || p.logoZb || p.logo || LOGO_PDF);
+  const logo = await doc.embedPng(await loadPngForPdf(logoSrc || p.logoZb || p.logo || LOGO_PDF));
   let lh = 84, lw = logo.width * lh / logo.height;
   if (lw > 130){ lw = 130; lh = lw * logo.height / logo.width; }
   page.drawImage(logo, {x:XR - lw, y:H - 40 - lh, width:lw, height:lh});
@@ -3031,7 +3038,7 @@ async function buildRePdf(reData, pr, lhBlob, lhType){
   const txtR = (t, xr, size = 10, f = font) => { const s = T(t); page.drawText(s, {x: xr - f.widthOfTextAtSize(s, size), y, size, font:f}); };
 
   if (!usedLetterhead){
-    const logo = await doc.embedPng(pr.logoZb || pr.logo || LOGO_PDF);
+    const logo = await doc.embedPng(await loadPngForPdf(pr.logoZb || pr.logo || LOGO_PDF));
     let lh = 64, lw = logo.width * lh / logo.height;
     if (lw > 110){ lw = 110; lh = lw * logo.height / logo.width; }
     page.drawImage(logo, {x:XR - lw, y:H - 42 - lh, width:lw, height:lh});
