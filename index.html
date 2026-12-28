@@ -671,6 +671,167 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   </div>
 </dialog>
 
+<dialog id="dlgVd">
+  <div class="dlg">
+    <h3>Vereinseinstellungen (global)</h3>
+    <p class="hint">Diese Einstellungen gelten global für alle Kassenbücher des jeweiligen Vereins und werden über Google Drive (<code>kassenbuchapp-config.json</code>) synchronisiert.</p>
+    <label class="f" for="vd-select">Verein auswählen</label>
+    <select id="vd-select">
+      <option value="haupt">Hauptverein (Freiwillige Feuerwehr)</option>
+      <option value="foerder">Förderverein</option>
+      <option value="spielmann">Spielmannszug</option>
+    </select>
+    <p class="hint" id="vd-verein" style="color:var(--ink);font-weight:600;margin-top:8px"></p>
+
+    <h4>Name &amp; Anschrift</h4>
+    <label class="f" for="vd-name">Vollständiger Vereinsname</label>
+    <input type="text" id="vd-name" autocomplete="off">
+    <label class="f" for="vd-kurz">Kurzname (Absenderzeile)</label>
+    <input type="text" id="vd-kurz" autocomplete="off">
+    <label class="f" for="vd-satzname">Name im Bestätigungssatz</label>
+    <input type="text" id="vd-satzname" autocomplete="off">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label class="f" for="vd-strasse">Straße und Hausnummer</label><input type="text" id="vd-strasse" autocomplete="off"></div>
+      <div><label class="f" for="vd-ort">PLZ und Ort</label><input type="text" id="vd-ort" autocomplete="off"></div>
+    </div>
+
+    <h4>Logos</h4>
+    <div class="logo-box">
+      <p class="logo-box-title">Logo 1 (Kopfzeile &amp; Jahresbericht)</p>
+      <div style="display:flex;align-items:center;gap:12px">
+        <img id="vd-logo-prev" src="icon-192.png" alt="Logo 1 Vorschau" style="height:48px;width:auto;border-radius:6px;border:1px solid var(--line);background:#fff">
+        <div style="display:flex;gap:6px;flex:1;flex-wrap:wrap">
+          <label class="btn" style="padding:8px">Bild wählen<input type="file" accept="image/*" id="vd-logo-file" hidden></label>
+          <button class="btn" id="vd-logo-reset" style="padding:8px">Standard</button>
+        </div>
+      </div>
+    </div>
+    <div class="logo-box">
+      <p class="logo-box-title">Logo 2 (Zuwendungsbestätigungen &amp; Rechnungen)</p>
+      <div style="display:flex;align-items:center;gap:12px">
+        <img id="vd-logo2-prev" src="icon-192.png" alt="Logo 2 Vorschau" style="height:48px;width:auto;border-radius:6px;border:1px solid var(--line);background:#fff">
+        <div style="display:flex;gap:6px;flex:1;flex-wrap:wrap">
+          <label class="btn" style="padding:8px">Bild wählen<input type="file" accept="image/*" id="vd-logo2-file" hidden></label>
+          <button class="btn" id="vd-logo2-reset" style="padding:8px">Wie Logo 1</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="vd-tax">
+      <h4>Finanzamt &amp; Zuwendungsbestätigung</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label class="f" for="vd-nrpre">Nummern-Präfix (ZB)</label><input type="text" id="vd-nrpre" placeholder="z. B. FFW" autocomplete="off"></div>
+        <div><label class="f" for="vd-stnr">Steuernummer</label><input type="text" id="vd-stnr" autocomplete="off"></div>
+      </div>
+      <label class="f" for="vd-fa">Finanzamt</label>
+      <input type="text" id="vd-fa" placeholder="z. B. Cham" autocomplete="off">
+      <label class="f">Art des Nachweises</label>
+      <div class="seg">
+        <label><input type="radio" name="vdn" value="freistellung" checked><span>Freistellungsbescheid</span></label>
+        <label><input type="radio" name="vdn" value="feststellung"><span>§ 60a AO Feststellung</span></label>
+      </div>
+      <div id="vd-frei">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div><label class="f" for="vd-datum">Datum Bescheid</label><input type="date" id="vd-datum"></div>
+          <div><label class="f" for="vd-zeitraum">Veranlagungszeitraum</label><input type="text" id="vd-zeitraum" placeholder="z. B. 2021 bis 2023" autocomplete="off"></div>
+        </div>
+      </div>
+      <div id="vd-festbox" hidden>
+        <label class="f" for="vd-fest">Datum Feststellungsbescheid (§ 60a AO)</label>
+        <input type="date" id="vd-fest">
+        <label class="f" for="vd-zweck2">Zweck für „Wir fördern nach unserer Satzung …“</label>
+        <input type="text" id="vd-zweck2" autocomplete="off">
+      </div>
+      <label class="f" for="vd-zweck">Steuerbegünstigter Zweck</label>
+      <input type="text" id="vd-zweck" placeholder="z. B. des Feuerschutzes" autocomplete="off">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div><label class="f" for="vd-ortsig">Ort (Unterschrift)</label><input type="text" id="vd-ortsig" autocomplete="off"></div>
+        <div><label class="f" for="vd-unterz">Unterzeichner (opt.)</label><input type="text" id="vd-unterz" autocomplete="off"></div>
+      </div>
+    </div>
+
+    <h4>Rechnungen &amp; Briefbögen</h4>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label class="f" for="vd-renrpre">Nummern-Präfix (RE)</label><input type="text" id="vd-renrpre" placeholder="z. B. RE-FFW" autocomplete="off"></div>
+      <div>
+        <label class="f" for="vd-taxmode">Umsatzsteuer</label>
+        <select id="vd-taxmode">
+          <option value="kleinunternehmer">Kleinunternehmer (§ 19 UStG)</option>
+          <option value="regelbesteuerung">Regelbesteuerung (MwSt.)</option>
+        </select>
+      </div>
+    </div>
+    <label class="f" for="vd-payterm">Standard-Zahlungsziel</label>
+    <input type="text" id="vd-payterm" autocomplete="off">
+    <label class="f">Briefbögen (PDF oder Bild)</label>
+    <div id="vd-lh-list" class="hint"></div>
+    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+      <input type="text" id="vd-lh-name" placeholder="Name des Briefbogens" style="flex:1;min-width:140px" autocomplete="off">
+      <label class="btn" style="flex:0 0 auto;padding:10px 14px">Hochladen<input type="file" accept=".pdf,application/pdf,image/*" id="vd-lh-file" hidden></label>
+    </div>
+
+    <p class="hint smsg" role="status"></p>
+    <div class="acts">
+      <button class="btn" data-back>Zurück</button>
+      <button class="btn pri" id="vd-save">Speichern</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgZb">
+  <div class="dlg">
+    <h3>Zuwendungsbestätigung</h3>
+    <p class="hint" id="zb-aussteller" style="color:var(--ink);font-weight:600"></p>
+    <p class="hint" id="zb-mode-hint"></p>
+    <p class="hint" id="zb-warn" style="color:var(--bad);font-weight:600"></p>
+
+    <div id="zb-konto-wrap" hidden>
+      <label class="f">Konto</label>
+      <div class="seg">
+        <label><input type="radio" name="zbacc" value="kasse" checked><span>Barkasse</span></label>
+        <label><input type="radio" name="zbacc" value="giro"><span>Girokonto</span></label>
+      </div>
+      <label class="f" for="zb-desc">Beschreibung (für Kassenbuch)</label>
+      <input type="text" id="zb-desc" placeholder="z. B. Spende" autocomplete="off">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label class="f" for="zb-betrag">Betrag</label><input type="text" id="zb-betrag" inputmode="decimal" autocomplete="off"></div>
+      <div><label class="f" for="zb-tag">Tag der Zuwendung</label><input type="date" id="zb-tag"></div>
+    </div>
+
+    <h4>Zuwendender (Spender)</h4>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+      <div><label class="f" for="zb-anrede">Anrede (opt.)</label><input type="text" id="zb-anrede" placeholder="Herr / Frau / Firma" autocomplete="off"></div>
+      <div><label class="f" for="zb-name">Name / Firma</label><input type="text" id="zb-name" autocomplete="off"></div>
+    </div>
+    <label class="f" for="zb-zusatz">Zusatz (optional)</label>
+    <input type="text" id="zb-zusatz" autocomplete="off">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label class="f" for="zb-str">Straße und Hausnummer</label><input type="text" id="zb-str" autocomplete="off"></div>
+      <div><label class="f" for="zb-ort">PLZ und Ort</label><input type="text" id="zb-ort" autocomplete="off"></div>
+    </div>
+
+    <label class="f">Verzicht auf Erstattung von Aufwendungen?</label>
+    <div class="seg">
+      <label><input type="radio" name="zbverz" value="nein" checked><span>Nein</span></label>
+      <label><input type="radio" name="zbverz" value="ja"><span>Ja</span></label>
+    </div>
+    <label class="f" style="display:flex;gap:8px;align-items:flex-start;color:var(--ink)"><input type="checkbox" id="zb-mb" checked style="margin-top:3px"> <span>Es handelt sich nicht um einen Mitgliedsbeitrag</span></label>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label class="f" for="zb-ortsig">Ort der Ausstellung</label><input type="text" id="zb-ortsig" autocomplete="off"></div>
+      <div><label class="f" for="zb-datum">Ausstellungsdatum</label><input type="date" id="zb-datum"></div>
+    </div>
+
+    <p class="hint smsg" role="status"></p>
+    <div class="acts">
+      <button class="btn" id="zb-cancel">Abbrechen</button>
+      <button class="btn pri" id="zb-go">PDF erstellen</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="dlgSync">
   <div class="dlg">
     <h3>Synchronisation (Google Drive)</h3>
