@@ -45,6 +45,7 @@ main{max-width:640px;margin:0 auto;padding:0 12px}
 .row:last-child{border-bottom:0}
 .row .l{flex:1;min-width:0}
 .row .t{font-weight:600;overflow-wrap:anywhere}
+.row .subt{font-size:14px;color:var(--ink);opacity:.9;overflow-wrap:anywhere;margin-top:1px}
 .row .d{color:var(--muted);font-size:13px}
 .row .a{font-weight:700;white-space:nowrap}
 .in{color:var(--in)} .neg{color:var(--bad)}
@@ -84,6 +85,14 @@ tr.sum td{border-top:1px solid var(--line);font-weight:700;padding-top:6px}
 dialog{border:0;border-radius:14px;padding:0;width:min(92vw,460px);max-height:90vh;background:var(--surface);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 #dlgRights{width:min(96vw,720px)}
+#dlgImport{width:min(96vw,760px)}
+.imp-wrap{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin:10px 0}
+.imp-tbl{width:100%;min-width:560px;border-collapse:collapse;font-size:13px}
+.imp-tbl th,.imp-tbl td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.imp-tbl th{position:sticky;top:0;background:color-mix(in srgb,var(--chip) 85%,var(--bg));font-size:12px;color:var(--muted);z-index:1}
+.imp-tbl td.num,.imp-tbl th.num{text-align:right;white-space:nowrap}
+.imp-tbl tr.isdup{opacity:.6}
+.imp-dup{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:99px;font-size:11px;border:1px dashed var(--warn);color:var(--warn)}
 .dlg{padding:16px}
 .dlg h3{margin:0 0 12px}
 .dlg h4{margin:20px 0 4px;font-size:15px}
@@ -218,7 +227,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     </div>
     <details class="srch" id="srch">
       <summary>Suchen und filtern<span id="srch-n"></span></summary>
-      <label for="q-text">Suchbegriff (Text, Betrag, Datum, Konto)</label>
+      <label for="q-text">Suchbegriff (Name, Beschreibung, Betrag, Datum, Konto)</label>
       <input type="search" id="q-text" autocomplete="off">
       <div class="two">
         <div><label for="q-from">Von Datum</label><input type="date" id="q-from"></div>
@@ -288,7 +297,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <input type="date" id="f-date">
     <label class="f" for="f-amt">Betrag in Euro</label>
     <input type="text" id="f-amt" inputmode="decimal" placeholder="0,00" autocomplete="off">
-    <label class="f" for="f-text">Beschreibung</label>
+    <label class="f" for="f-name">Name (Empfänger / Zahler / Lieferant)</label>
+    <input type="text" id="f-name" placeholder="z. B. Getränkemarkt Müller oder Max Mustermann" autocomplete="off">
+    <label class="f" for="f-text">Beschreibung (Verwendungszweck)</label>
     <input type="text" id="f-text" placeholder="z. B. Getränke Übung" autocomplete="off">
     <label class="f">Belege (Fotos und PDF)</label>
     <div id="beleg-list"></div>
@@ -545,6 +556,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <h3>Berichte und Export</h3>
     <p class="hint" id="e-book"></p>
     <button class="menuitem" id="s-report"><b>Jahresbericht (PDF)</b><small>Kassenstände und Buchungsliste, auf Wunsch mit allen Belegfotos</small></button>
+    <button class="menuitem" id="s-import"><b>Kontoauszug importieren (CSV)</b><small>Raiffeisenbank / VR-Bank, Sparkasse &amp; weitere Banken</small></button>
     <button class="menuitem" id="s-log"><b>Änderungsprotokoll</b><small>Wer hat was wann geändert</small></button>
     <button class="menuitem" id="s-csv"><b>CSV exportieren</b><small>Alle Buchungen dieses Kassenbuchs für Excel</small></button>
     <p class="hint smsg" role="status"></p>
@@ -552,160 +564,52 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   </div>
 </dialog>
 
-<dialog id="dlgVd">
+<dialog id="dlgImport">
   <div class="dlg">
-    <h3>Vereinseinstellungen</h3>
-    <label class="f" for="vd-select">Verein auswählen</label>
-    <select id="vd-select">
-      <option value="haupt">Hauptverein (Freiwillige Feuerwehr)</option>
-      <option value="foerder">Förderverein</option>
-      <option value="spielmann">Spielmannszug</option>
-    </select>
-    <p class="hint">Diese Angaben werden <b>global für alle bestehenden und neuen Kassenbücher</b> gespeichert und zentral über Google Drive synchronisiert (<code>kassenbuchapp-config.json</code>).</p>
-    <p class="hint" id="vd-verein" style="color:var(--ink);font-weight:600"></p>
-    <h4>Logos</h4>
-    <div class="logo-box">
-      <p class="logo-box-title">1. Logo: App &amp; Jahresbericht</p>
-      <div style="display:flex;align-items:center;gap:12px">
-        <img id="vd-logo-prev" alt="Logo 1 (App & Jahresbericht)" style="height:72px;width:auto;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:6px;padding:4px;background:#fff">
-        <div style="flex:1">
-          <label class="btn" id="vd-logo-l">Logo 1 ändern<input type="file" accept="image/*" id="vd-logo-file" hidden></label>
-          <button class="btn" id="vd-logo-reset" style="margin-top:8px;width:100%">Standardlogo</button>
+    <h3>Kontoauszug importieren (CSV)</h3>
+    <p class="hint">Wähle die CSV-Exportdatei deiner Bank (z. B. Raiffeisenbank / VR-Bank, Sparkasse). Vor dem Übernehmen siehst du eine Vorschau mit automatischer Duplikat-Erkennung.</p>
+    <div class="acts" style="margin-top:6px">
+      <label class="btn pri">CSV-Datei auswählen<input type="file" accept=".csv,text/csv,text/plain" id="imp-file" hidden></label>
+    </div>
+    <div id="imp-opts" hidden>
+      <div class="two" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <div>
+          <label class="f" for="imp-acc" style="margin-top:0">Zielkonto</label>
+          <select id="imp-acc">
+            <option value="giro" selected>Girokonto</option>
+            <option value="kasse">Barkasse</option>
+          </select>
+        </div>
+        <div>
+          <label class="f" for="imp-stat" style="margin-top:0">Status</label>
+          <select id="imp-stat">
+            <option value="done" selected>Erledigt</option>
+            <option value="open">Vorgemerkt</option>
+          </select>
         </div>
       </div>
-      <p class="hint">Erscheint oben in der App und im Jahresbericht (PDF). Am besten ein Bild mit weißem oder transparentem Hintergrund.</p>
-    </div>
-
-    <div class="logo-box">
-      <p class="logo-box-title">2. Logo: Briefkopf Zuwendungsbestätigung</p>
-      <div style="display:flex;align-items:center;gap:12px">
-        <img id="vd-logo2-prev" alt="Logo 2 (Briefkopf Zuwendungsbestätigung)" style="height:72px;width:auto;max-width:120px;object-fit:contain;border:1px solid var(--line);border-radius:6px;padding:4px;background:#fff">
-        <div style="flex:1">
-          <label class="btn" id="vd-logo2-l">Logo 2 ändern<input type="file" accept="image/*" id="vd-logo2-file" hidden></label>
-          <button class="btn" id="vd-logo2-reset" style="margin-top:8px;width:100%">Zurücksetzen (Logo 1)</button>
-        </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px">
+        <span class="hint" id="imp-summary" style="margin:0"></span>
+        <button class="chip" type="button" id="imp-toggle">Alle umschalten</button>
       </div>
-      <p class="hint">Erscheint speziell im Briefkopf der Zuwendungsbestätigung (PDF). Wenn leer, wird automatisch Logo 1 verwendet.</p>
-    </div>
-    <p class="hint">Zum Übernehmen der Logos und Angaben unten auf „Speichern“ tippen.</p>
-    <h4>Briefkopf</h4>
-    <label class="f" for="vd-name">Name des Vereins (Überschrift)</label>
-    <input type="text" id="vd-name" autocomplete="off">
-    <label class="f" for="vd-kurz">Kurzname für die Absenderzeile</label>
-    <input type="text" id="vd-kurz" autocomplete="off">
-    <label class="f" for="vd-satzname">Name im Satz „… bestätigt folgende Zuwendung“</label>
-    <input type="text" id="vd-satzname" autocomplete="off">
-    <label class="f" for="vd-strasse">Straße und Hausnummer</label>
-    <input type="text" id="vd-strasse" autocomplete="off">
-    <label class="f" for="vd-ort">PLZ und Ort</label>
-    <input type="text" id="vd-ort" autocomplete="off">
-    <div id="vd-tax">
-    <h4>Nachweis der Gemeinnützigkeit</h4>
-    <div class="seg">
-      <label><input type="radio" name="vdn" value="freistellung" checked><span>Freistellungsbescheid</span></label>
-      <label><input type="radio" name="vdn" value="feststellung"><span>Feststellung § 60a AO</span></label>
-    </div>
-    <label class="f" for="vd-fa">Zuständiges Finanzamt (Ort)</label>
-    <input type="text" id="vd-fa" placeholder="z. B. Cham" autocomplete="off">
-    <label class="f" for="vd-stnr">Steuernummer</label>
-    <input type="text" id="vd-stnr" autocomplete="off">
-    <div id="vd-frei">
-      <label class="f" for="vd-datum">Datum des letzten Freistellungsbescheids</label>
-      <input type="date" id="vd-datum">
-      <label class="f" for="vd-zeitraum">Letzter Veranlagungszeitraum laut Bescheid</label>
-      <input type="text" id="vd-zeitraum" placeholder="z. B. 2021 bis 2023" autocomplete="off">
-    </div>
-    <div id="vd-festbox" hidden>
-      <label class="f" for="vd-fest">Datum des Feststellungsbescheids nach § 60a AO</label>
-      <input type="date" id="vd-fest">
-      <label class="f" for="vd-zweck2">Zweck für „Wir fördern nach unserer Satzung …“</label>
-      <input type="text" id="vd-zweck2" placeholder="z. B. den Feuerschutz" autocomplete="off">
-    </div>
-    <label class="f" for="vd-zweck">Steuerbegünstigter Zweck für „… wegen Förderung …“</label>
-    <input type="text" id="vd-zweck" placeholder="z. B. des Feuerschutzes" autocomplete="off">
-    <p class="hint">Die Zweckangaben müssen grammatisch zum Satz passen. Nimm den Wortlaut aus dem Bescheid.</p>
-    <h4>Nummerierung</h4>
-    <label class="f" for="vd-nrpre">Kürzel der laufenden Nummer</label>
-    <input type="text" id="vd-nrpre" placeholder="z. B. FFW" autocomplete="off">
-    <p class="hint">Die Nummern werden je Verein und Jahr getrennt gezählt, z. B. FFW-2026/001 und FV-2026/001.</p>
-    <h4>Unterschrift</h4>
-    <label class="f" for="vd-ortsig">Ort der Unterschrift</label>
-    <input type="text" id="vd-ortsig" autocomplete="off">
-    <label class="f" for="vd-unterz">Unterzeichner (optional, erscheint unter der Unterschrift)</label>
-    <input type="text" id="vd-unterz" placeholder="z. B. Vorname Nachname, Kassier" autocomplete="off">
-
-    <h4>Rechnungseinstellungen &amp; Briefbögen</h4>
-    <label class="f" for="vd-renrpre">Rechnungsnummern-Kürzel</label>
-    <input type="text" id="vd-renrpre" placeholder="z. B. RE-FFW" autocomplete="off">
-    <label class="f" for="vd-taxmode">Steuerstatus für Rechnungen</label>
-    <select id="vd-taxmode">
-      <option value="kleinunternehmer">Kleinunternehmer (§ 19 UStG, keine USt.)</option>
-      <option value="regelbesteuerung">Regelbesteuerung (mit MwSt.-Ausweis)</option>
-    </select>
-    <label class="f" for="vd-payterm">Standard-Zahlungsziel</label>
-    <input type="text" id="vd-payterm" placeholder="z. B. Zahlbar innerhalb von 14 Tagen ohne Abzug." autocomplete="off">
-
-    <div class="logo-box">
-      <p class="logo-box-title">Briefbögen für Rechnungen (PDF / Bild)</p>
-      <div id="vd-lh-list" class="hint">Noch keine Briefbögen hochgeladen.</div>
-      <label class="f" for="vd-lh-name">Name für neuen Briefbogen</label>
-      <input type="text" id="vd-lh-name" placeholder="z. B. 150 Jahre Fest oder FFW Standard" autocomplete="off">
-      <div class="acts" style="margin-top:8px">
-        <label class="btn" id="vd-lh-pick">Briefbogen (PDF/PNG/JPG) hochladen<input type="file" accept="application/pdf,image/png,image/jpeg" id="vd-lh-file" hidden></label>
+      <div class="imp-wrap">
+        <table class="imp-tbl">
+          <thead>
+            <tr>
+              <th style="width:32px"><span class="sr-only"></span></th>
+              <th style="width:92px">Datum</th>
+              <th>Name / Beschreibung</th>
+              <th class="num" style="width:105px">Betrag</th>
+            </tr>
+          </thead>
+          <tbody id="imp-tbody"></tbody>
+        </table>
       </div>
-      <p class="hint">Die erste Seite eines PDF-Briefbogens wird beim Erstellen der Rechnung als gestochen scharfe Hintergrundebene verwendet. Die Datei wird lokal gespeichert und beim Sync in den Google-Drive-Ordner hochgeladen.</p>
     </div>
-    </div>
-    <div class="acts"><button class="btn pri" id="vd-save">Speichern</button></div>
-    <p class="hint smsg" role="status"></p>
-    <div class="acts"><button class="btn" data-back>Zurück</button></div>
-  </div>
-</dialog>
-
-<dialog id="dlgZb">
-  <div class="dlg">
-    <h3>Zuwendungsbestätigung</h3>
-    <p class="hint" id="zb-aussteller" style="color:var(--ink);font-weight:600"></p>
-    <div id="zb-konto-wrap" hidden>
-      <label class="f">Konto für die neue Einnahme</label>
-      <div class="seg">
-        <label><input type="radio" name="zbacc" value="kasse" checked><span>Barkasse</span></label>
-        <label><input type="radio" name="zbacc" value="giro"><span>Girokonto</span></label>
-      </div>
-      <label class="f" for="zb-desc">Beschreibung (optional)</label>
-      <input type="text" id="zb-desc" placeholder="z. B. Spende (leer = „Spende [Name]“)" autocomplete="off">
-    </div>
-    <label class="f" for="zb-anrede">Anrede (optional)</label>
-    <input type="text" id="zb-anrede" placeholder="z. B. Herr, Frau, Firma" autocomplete="off">
-    <label class="f" for="zb-name">Vorname, Name oder Firmenbezeichnung</label>
-    <input type="text" id="zb-name" autocomplete="off">
-    <label class="f" for="zb-zusatz">Zusatz (optional)</label>
-    <input type="text" id="zb-zusatz" autocomplete="off">
-    <label class="f" for="zb-str">Straße und Hausnummer</label>
-    <input type="text" id="zb-str" autocomplete="off">
-    <label class="f" for="zb-ort">PLZ und Ort</label>
-    <input type="text" id="zb-ort" autocomplete="off">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <div><label class="f" for="zb-betrag">Betrag (Euro)</label><input type="text" id="zb-betrag" inputmode="decimal" placeholder="0,00" autocomplete="off" readonly></div>
-      <div><label class="f" for="zb-tag">Tag der Zuwendung</label><input type="date" id="zb-tag" readonly></div>
-    </div>
-    <p class="hint" id="zb-mode-hint">Betrag und Tag stammen aus der gespeicherten Buchung.</p>
-    <label class="f">Verzicht auf Erstattung von Aufwendungen</label>
-    <div class="seg">
-      <label><input type="radio" name="zbverz" value="nein" checked><span>Nein</span></label>
-      <label><input type="radio" name="zbverz" value="ja"><span>Ja</span></label>
-    </div>
-    <label class="f" style="display:flex;gap:8px;align-items:flex-start;color:var(--ink)"><input type="checkbox" id="zb-mb" checked style="margin-top:3px"> <span>Zusatz „Mitgliedsbeitrag nicht ausgeschlossen“ ankreuzen (§ 10b Abs. 1 EStG)</span></label>
-    <p class="hint">Nur ankreuzen, wenn es sich nicht um einen nicht abziehbaren Mitgliedsbeitrag handelt.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <div><label class="f" for="zb-ortsig">Ort</label><input type="text" id="zb-ortsig"></div>
-      <div><label class="f" for="zb-datum">Datum der Ausstellung</label><input type="date" id="zb-datum"></div>
-    </div>
-    <p class="hint" id="zb-warn" style="color:var(--bad);font-weight:600"></p>
     <p class="hint smsg" role="status"></p>
     <div class="acts">
-      <button class="btn" id="zb-cancel">Abbrechen</button>
-      <button class="btn pri" id="zb-go">PDF erstellen</button>
+      <button class="btn" id="imp-cancel">Abbrechen</button>
+      <button class="btn pri" id="imp-go" disabled>Ausgewählte importieren</button>
     </div>
   </div>
 </dialog>
@@ -1033,6 +937,8 @@ function normEntry(e){
   if (e.beleg !== undefined){ if (e.beleg && !e.belege) e.belege = [e.beleg]; delete e.beleg; }
   if (!Array.isArray(e.belege)) e.belege = [];
   if (!Array.isArray(e.log)) e.log = [];
+  if (typeof e.name !== 'string') e.name = '';
+  if (typeof e.text !== 'string') e.text = '';
   return e;
 }
 
@@ -1060,8 +966,9 @@ function mergeLogs(a, b){
   return [...m.values()].sort((p, q) => p.t - q.t).slice(-60);
 }
 function describe(e){
+  const label = [e.name, e.text].filter(Boolean).join(' – ');
   return TYPES[e.type] + ' ' + money(e.amount) + ', ' + ACC[e.account] + (e.type==='transfer' ? ' → ' + ACC[other(e.account)] : '') +
-    ', ' + (e.status==='open' ? 'vorgemerkt' : 'erledigt') + (e.text ? ', „' + e.text + '“' : '');
+    ', ' + (e.status==='open' ? 'vorgemerkt' : 'erledigt') + (label ? ', „' + label + '“' : '');
 }
 function diffText(o, n){
   const p = [], st = x => x==='open' ? 'Vorgemerkt' : 'Erledigt';
@@ -1070,7 +977,8 @@ function diffText(o, n){
   if (o.status !== n.status) p.push('Status: ' + st(o.status) + ' → ' + st(n.status));
   if (o.date !== n.date) p.push('Datum: ' + fmtDate(o.date) + ' → ' + fmtDate(n.date));
   if (o.amount !== n.amount) p.push('Betrag: ' + money(o.amount) + ' → ' + money(n.amount));
-  if ((o.text || '') !== (n.text || '')) p.push('Text: „' + (o.text || '') + '“ → „' + (n.text || '') + '“');
+  if ((o.name || '') !== (n.name || '')) p.push('Name: „' + (o.name || '') + '“ → „' + (n.name || '') + '“');
+  if ((o.text || '') !== (n.text || '')) p.push('Beschreibung: „' + (o.text || '') + '“ → „' + (n.text || '') + '“');
   if (bel(o).map(x => x.key).join() !== n.belege.map(x => x.key).join()) p.push('Fotos: ' + bel(o).length + ' → ' + n.belege.length);
   return p.join('; ');
 }
@@ -1084,7 +992,7 @@ function matchFilter(e){
   if (F.min != null && e.amount < F.min) return false;
   if (F.max != null && e.amount > F.max) return false;
   if (F.q){
-    const hay = [e.text, fmtDate(e.date), amtInput(e.amount), ACC[e.account], e.type==='transfer' ? ACC[other(e.account)] : '', TYPES[e.type]].join(' ').toLowerCase();
+    const hay = [e.name, e.text, fmtDate(e.date), amtInput(e.amount), ACC[e.account], e.type==='transfer' ? ACC[other(e.account)] : '', TYPES[e.type]].join(' ').toLowerCase();
     if (!F.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
   }
   return true;
@@ -1195,10 +1103,13 @@ function render(){
       if (tr) sign = acc==='all' ? '⇄ ' : (acc===e.account ? '−' : '+');
       else { sign = e.type==='in' ? '+' : '−'; cls = e.type==='in' ? 'in' : ''; }
       const konto = tr ? 'Umbuchung: ' + ACC[e.account] + ' → ' + ACC[other(e.account)] : ACC[e.account];
+      const titleHtml = e.name
+        ? `<div class="t">${esc(e.name)}</div>${e.text ? `<div class="subt">${esc(e.text)}</div>` : ''}`
+        : `<div class="t">${esc(e.text || (tr ? 'Umbuchung' : '(ohne Beschreibung)'))}</div>`;
       return `
       <div class="row ${e.status==='open'?'isopen':''}" data-id="${e.id}">
         <div class="l">
-          <div class="t">${esc(e.text || (tr ? 'Umbuchung' : '(ohne Beschreibung)'))}</div>
+          ${titleHtml}
           <div class="d">${fmtDate(e.date)}</div>
           <div class="chips">
             <span class="chip">${konto}</span>
@@ -1539,11 +1450,11 @@ function logLine(x){ return `<div class="logline"><b>${esc(x.by || '?')}</b> · 
 function openEdit(id){
   const b = cur();
   const e = id ? b.entries.find(x => x.id===id)
-    : {type:'out', account: acc==='giro'?'giro':'kasse', status:'done', date:today(), text:'', amount:null, belege:[], log:[]};
+    : {type:'out', account: acc==='giro'?'giro':'kasse', status:'done', date:today(), name:'', text:'', amount:null, belege:[], log:[]};
   editId = id || null;
   setRadio('type', e.type); setRadio('account', e.account); setRadio('status', e.status);
   updateTypeUi();
-  $('#f-date').value = e.date; $('#f-amt').value = amtInput(e.amount); $('#f-text').value = e.text;
+  $('#f-date').value = e.date; $('#f-amt').value = amtInput(e.amount); $('#f-name').value = e.name || ''; $('#f-text').value = e.text || '';
   editFotos = bel(e).map(x => ({...x})); ocrResult = null; $('#beleg-apply').hidden = true; renderFotos();
   const log = id ? (e.log || []) : [];
   $('#f-log').hidden = !log.length; $('#f-log').open = false;
@@ -1576,7 +1487,7 @@ async function saveEntry(){
     catch(e){ renderFotos('Foto konnte nicht auf dem Gerät gespeichert werden.'); return; }
   }
   const data = {type:getRadio('type'), account:getRadio('account'), status:getRadio('status'),
-    date:$('#f-date').value, amount, text:$('#f-text').value.trim(),
+    date:$('#f-date').value, amount, name:$('#f-name').value.trim(), text:$('#f-text').value.trim(),
     belege: editFotos.map(f => ({key:f.key, fileId:f.fileId, type:f.type, name:f.name}))};
   const b = cur();
   if (editId){
@@ -1837,9 +1748,9 @@ $('#s-remove').onclick = () => {
 };
 $('#s-csv').onclick = () => {
   const b = cur();
-  const rows = [['Datum','Beschreibung','Art','Konto','Status','Betrag','Belege','Zuwendungsbestätigung']];
+  const rows = [['Datum','Name','Beschreibung','Art','Konto','Status','Betrag','Belege','Zuwendungsbestätigung']];
   b.entries.filter(e => !e.deleted).sort((x,y) => x.date.localeCompare(y.date)).forEach(e =>
-    rows.push([e.date, e.text, TYPES[e.type],
+    rows.push([e.date, e.name || '', e.text || '', TYPES[e.type],
       e.type === 'transfer' ? ACC[e.account] + ' → ' + ACC[other(e.account)] : ACC[e.account],
       e.status==='open'?'Vorgemerkt':'Erledigt',
       ((e.type === 'transfer' ? e.amount : signed(e))/100).toFixed(2).replace('.',','), bel(e).length, e.zb ? e.zb.nr : '']));
@@ -1848,6 +1759,193 @@ $('#s-csv').onclick = () => {
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
   a.download = b.name.replace(/[^\w\-]+/g,'_') + '-' + today() + '.csv';
   a.click();
+};
+
+/* ---------- Kontoauszugs-Import (Raiffeisenbank / VR-Bank / Sparkasse u. a.) ---------- */
+let impRows = [];
+
+function parseCsvLine(line, sep){
+  const out = []; let cur_ = '', inQ = false;
+  for (let i = 0; i < line.length; i++){
+    const ch = line[i];
+    if (inQ){
+      if (ch === '"'){
+        if (line[i + 1] === '"'){ cur_ += '"'; i++; }
+        else inQ = false;
+      } else cur_ += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === sep){ out.push(cur_.trim()); cur_ = ''; }
+      else cur_ += ch;
+    }
+  }
+  out.push(cur_.trim());
+  return out;
+}
+
+function normCsvDate(s){
+  const t = String(s || '').trim();
+  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(t);
+  if (m){
+    const d = m[1].padStart(2, '0'), mo = m[2].padStart(2, '0');
+    const y = m[3].length === 2 ? '20' + m[3] : m[3];
+    return `${y}-${mo}-${d}`;
+  }
+  return '';
+}
+
+function parseBankCsv(text){
+  const raw = String(text || '').replace(/^\ufeff/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  const lines = raw.split('\n').filter(l => l.trim().length > 0);
+  if (lines.length < 2) throw new Error('Die Datei enthält keine Buchungszeilen.');
+
+  // Trennzeichen erkennen (Raiffeisenbank nutzt Semikolon)
+  const sample = lines.slice(0, 15).join('\n');
+  const sep = (sample.match(/;/g) || []).length >= (sample.match(/,/g) || []).length ? ';' : ',';
+
+  // Kopfzeile suchen (manche Banken haben Vorlaufzeilen)
+  let hIdx = -1, headers = [];
+  for (let i = 0; i < Math.min(lines.length, 20); i++){
+    const cols = parseCsvLine(lines[i], sep).map(c => c.toLowerCase());
+    const hasDate = cols.some(c => /buchungstag|buchungsdatum|valuta|datum/.test(c));
+    const hasAmt = cols.some(c => /betrag|umsatz/.test(c));
+    if (hasDate && hasAmt){ hIdx = i; headers = cols; break; }
+  }
+  if (hIdx === -1) throw new Error('Kopfzeile nicht erkannt (erwartet z. B. „Buchungstag“ und „Betrag“).');
+
+  const findCol = re => headers.findIndex(c => re.test(c));
+  const iDate = findCol(/buchungstag|buchungsdatum/) >= 0 ? findCol(/buchungstag|buchungsdatum/) : findCol(/valuta|datum/);
+  const iName = findCol(/name\s*zahlungsbeteiligter|beguenstigter|begünstigter|zahlungspflichtiger|empfänger|empfaenger|auftraggeber|name$/);
+  const iText = findCol(/verwendungszweck|buchungstext|beschreibung/);
+  const iSubText = findCol(/buchungstext/);
+  const iAmt = findCol(/^betrag|betrag\s*\(|umsatz/);
+  const iSign = findCol(/soll\s*\/\s*haben|^s\/h$/);
+
+  const b = cur();
+  const existing = b.entries.filter(e => !e.deleted);
+  const isDup = row => existing.some(e =>
+    e.date === row.date &&
+    e.type === row.type &&
+    e.amount === row.amount &&
+    ((row.name && e.name && e.name.toLowerCase() === row.name.toLowerCase()) ||
+     (row.text && e.text && e.text.toLowerCase().slice(0, 24) === row.text.toLowerCase().slice(0, 24)))
+  );
+
+  const out = [];
+  for (let i = hIdx + 1; i < lines.length; i++){
+    const cols = parseCsvLine(lines[i], sep);
+    if (cols.length < 3) continue;
+    const date = normCsvDate(cols[iDate]);
+    if (!date) continue;
+    let cents = parseAmt(cols[iAmt]);
+    if (cents == null || cents === 0) continue;
+    if (iSign >= 0 && /^s/i.test(cols[iSign] || '') && cents > 0) cents = -cents;
+    const type = cents > 0 ? 'in' : 'out';
+    const amount = Math.abs(cents);
+    const name = iName >= 0 ? (cols[iName] || '').trim() : '';
+    let text = iText >= 0 ? (cols[iText] || '').trim() : '';
+    if (!text && iSubText >= 0) text = (cols[iSubText] || '').trim();
+    const row = {date, type, amount, name, text, dup:false, checked:true};
+    row.dup = isDup(row);
+    row.checked = !row.dup;
+    out.push(row);
+  }
+  if (!out.length) throw new Error('Keine gültigen Buchungen in der CSV gefunden.');
+  return out;
+}
+
+function renderImpTable(){
+  const nSel = impRows.filter(r => r.checked).length;
+  const nDup = impRows.filter(r => r.dup).length;
+  $('#imp-summary').textContent = `${impRows.length} Buchungen gefunden · ${nSel} ausgewählt` + (nDup ? ` · ${nDup} mögliche Duplikate` : '');
+  $('#imp-go').disabled = nSel === 0;
+  $('#imp-tbody').innerHTML = impRows.map((r, i) => `
+    <tr class="${r.dup ? 'isdup' : ''}">
+      <td><input type="checkbox" data-i="${i}" ${r.checked ? 'checked' : ''} aria-label="Zeile ${i + 1} importieren"></td>
+      <td class="num">${fmtDate(r.date)}</td>
+      <td>
+        <b>${esc(r.name || r.text || '(ohne Text)')}</b>${r.dup ? '<span class="imp-dup">Duplikat?</span>' : ''}
+        ${r.name && r.text ? `<div class="d" style="font-size:12px;color:var(--muted)">${esc(r.text)}</div>` : ''}
+      </td>
+      <td class="num ${r.type === 'in' ? 'in' : ''}">${r.type === 'in' ? '+' : '−'}${money(r.amount)}</td>
+    </tr>
+  `).join('');
+}
+
+$('#s-import').onclick = () => {
+  const b = cur();
+  if (!canWriteBook(b)){ msg('Keine Schreibrechte für dieses Kassenbuch.'); return; }
+  $('#dlgExport').close();
+  impRows = [];
+  $('#imp-file').value = '';
+  $('#imp-opts').hidden = true;
+  $('#imp-go').disabled = true;
+  document.querySelectorAll('#dlgImport .smsg').forEach(x => { x.textContent = ''; });
+  $('#dlgImport').showModal();
+};
+
+$('#imp-file').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    // Raiffeisenbank exportiert häufig UTF-8, ältere Exporte Windows-1252
+    const buf = await f.arrayBuffer();
+    let txt = new TextDecoder('utf-8').decode(buf);
+    if (txt.includes('\uFFFD')) txt = new TextDecoder('windows-1252').decode(buf);
+    impRows = parseBankCsv(txt);
+    $('#imp-opts').hidden = false;
+    renderImpTable();
+    msg('');
+  } catch(err){
+    impRows = [];
+    $('#imp-opts').hidden = true;
+    $('#imp-go').disabled = true;
+    msg('Fehler beim Lesen: ' + err.message);
+  }
+};
+
+$('#imp-tbody').onchange = ev => {
+  const cb = ev.target.closest('input[type=checkbox][data-i]'); if (!cb) return;
+  impRows[+cb.dataset.i].checked = cb.checked;
+  renderImpTable();
+};
+
+$('#imp-toggle').onclick = () => {
+  const allOn = impRows.every(r => r.checked);
+  impRows.forEach(r => { r.checked = !allOn; });
+  renderImpTable();
+};
+
+$('#imp-cancel').onclick = () => $('#dlgImport').close();
+
+$('#imp-go').onclick = () => {
+  const b = cur();
+  if (!canWriteBook(b)) return;
+  const targetAcc = $('#imp-acc').value;
+  const targetStat = $('#imp-stat').value;
+  const sel = impRows.filter(r => r.checked);
+  if (!sel.length) return;
+  for (const r of sel){
+    const e = {
+      id: uid(),
+      type: r.type,
+      account: targetAcc,
+      status: targetStat,
+      date: r.date,
+      amount: r.amount,
+      name: r.name,
+      text: r.text,
+      belege: [],
+      deleted: false,
+      log: [],
+      updated: Date.now()
+    };
+    stamp(e, 'Importiert (CSV): ' + describe(e));
+    b.entries.push(e);
+  }
+  $('#dlgImport').close();
+  save();
 };
 
 /* ---------- Google Drive ---------- */
@@ -2374,7 +2472,7 @@ $('#beleg-apply').onclick = () => {
   if (!ocrResult) return;
   if (ocrResult.amount != null) $('#f-amt').value = amtInput(ocrResult.amount);
   if (ocrResult.date) $('#f-date').value = ocrResult.date;
-  if (ocrResult.name && !$('#f-text').value.trim()) $('#f-text').value = ocrResult.name;
+  if (ocrResult.name && !$('#f-name').value.trim()) $('#f-name').value = ocrResult.name;
   $('#beleg-apply').hidden = true;
   $('#beleg-msg').textContent = 'Werte übernommen. Bitte prüfen und speichern.';
 };
@@ -2385,8 +2483,10 @@ $('#s-log').onclick = () => {
   for (const e of b.entries) for (const x of (e.log || [])) rows.push({x, e});
   rows.sort((p, q) => q.x.t - p.x.t);
   $('#log-name').textContent = 'Kassenbuch „' + b.name + '“ · die letzten ' + Math.min(rows.length, 300) + ' Einträge';
-  $('#log-list').innerHTML = rows.slice(0, 300).map(({x, e}) =>
-    `<div class="logline"><b>${esc(x.by || '?')}</b> · ${fmtTs(x.t)}${e.deleted ? ' · gelöschte Buchung' : ''}<br><small>${esc(e.text || TYPES[e.type])} (${money(e.amount)})</small><br>${esc(x.w)}</div>`).join('')
+  $('#log-list').innerHTML = rows.slice(0, 300).map(({x, e}) => {
+    const lbl = [e.name, e.text].filter(Boolean).join(' – ') || TYPES[e.type];
+    return `<div class="logline"><b>${esc(x.by || '?')}</b> · ${fmtTs(x.t)}${e.deleted ? ' · gelöschte Buchung' : ''}<br><small>${esc(lbl)} (${money(e.amount)})</small><br>${esc(x.w)}</div>`;
+  }).join('')
     || 'Noch keine Einträge. Das Protokoll beginnt mit der nächsten Änderung.';
   $('#dlgLog').showModal();
 };
@@ -2524,7 +2624,7 @@ async function generateReport(opt, progress){
 
   const cols = {nr:M, date:M + 24, text:M + 82, konto:M + 250, status:M + 330, bel:M + 376};
   const head = () => {
-    put('Nr', cols.nr, 9, bold); put('Datum', cols.date, 9, bold); put('Beschreibung', cols.text, 9, bold);
+    put('Nr', cols.nr, 9, bold); put('Datum', cols.date, 9, bold); put('Name / Beschreibung', cols.text, 9, bold);
     put('Konto', cols.konto, 9, bold); put('Status', cols.status, 9, bold); put('Bel.', cols.bel, 9, bold); putR('Betrag', XR, 9, bold);
     y -= 4; hr(); y -= 12;
   };
@@ -2533,7 +2633,8 @@ async function generateReport(opt, progress){
   head();
   rowsAll.forEach((e, i) => {
     const tr = e.type === 'transfer';
-    const tl = wrap(e.text || (tr ? 'Umbuchung' : '-'), cols.konto - cols.text - 6);
+    const fullText = [e.name, e.text].filter(Boolean).join(' - ') || (tr ? 'Umbuchung' : '-');
+    const tl = wrap(fullText, cols.konto - cols.text - 6);
     const need = tl.length * 12 + 4;
     if (y - need < M + 30){ newPage(); head(); }
     put(String(i + 1), cols.nr, 9); put(fmtDate(e.date), cols.date, 9);
@@ -2577,8 +2678,8 @@ async function generateReport(opt, progress){
       newPage();
       put('Beleg zu Nr. ' + it.nr + (it.n > 1 ? ' (Foto ' + (it.j + 1) + ' von ' + it.n + ')' : ''), M, 13, bold); y -= 16;
       const e = it.e;
-      put(fmtDate(e.date) + ' · ' + (e.text || TYPES[e.type]) + ' · ' + pdfMoney(e.amount) + ' · ' + (e.type === 'transfer' ? 'Umbuchung' : ACC[e.account]), M, 9); y -= 14;
-      const blob = await fotoBlob(it.f);
+      const eLbl = [e.name, e.text].filter(Boolean).join(' - ') || TYPES[e.type];
+      put(fmtDate(e.date) + ' · ' + eLbl + ' · ' + pdfMoney(e.amount) + ' · ' + (e.type === 'transfer' ? 'Umbuchung' : ACC[e.account]), M, 9); y -= 14;
       if (!blob){ put('Foto nicht verfügbar (nicht auf diesem Gerät und nicht in Drive).', M, 10); continue; }
       try {
         const {bytes, w, h} = await jpegBytes(blob, 1500);
@@ -2871,7 +2972,7 @@ function vdSave(){
   store.globalZb.updated = Date.now();
   save(); return true;
 }
-$('#vd-lh-file').onchange = async ev => {
+if ($('#vd-lh-file')) $('#vd-lh-file').onchange = async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
   const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
   const lhName = $('#vd-lh-name').value.trim() || f.name.replace(/\.(pdf|png|jpe?g)$/i, '');
@@ -2889,7 +2990,7 @@ $('#vd-lh-file').onchange = async ev => {
     msg('Briefbogen „' + lhName + '“ wurde global gespeichert.');
   } catch(err){ msg('Briefbogen konnte nicht gespeichert werden: ' + err.message); }
 };
-$('#vd-lh-list').onclick = ev => {
+if ($('#vd-lh-list')) $('#vd-lh-list').onclick = ev => {
   const bt = ev.target.closest('button[data-lh-del]'); if (!bt) return;
   const i = +bt.dataset.lhDel;
   const b = cur(), pr = zbProfile(b, vdKey);
@@ -2905,9 +3006,9 @@ $('#vd-lh-list').onclick = ev => {
   msg('Briefbogen entfernt.');
 };
 function openVd(){ vdLoad(bookKey(cur())); }
-$('#vd-select').onchange = ev => { vdLoad(ev.target.value); msg(''); };
+if ($('#vd-select')) $('#vd-select').onchange = ev => { vdLoad(ev.target.value); msg(''); };
 document.querySelectorAll('input[name=vdn]').forEach(r => { r.onchange = () => vdMode(getRadio('vdn')); });
-$('#vd-save').onclick = () => msg(vdSave() ? 'Globale Einstellungen für ' + VEREIN[vdKey] + ' gespeichert.' : 'Keine Änderungen.');
+if ($('#vd-save')) $('#vd-save').onclick = () => msg(vdSave() ? 'Globale Einstellungen für ' + VEREIN[vdKey] + ' gespeichert.' : 'Keine Änderungen.');
 
 function logoFromFile(file){
   return new Promise((res, rej) => {
@@ -2926,18 +3027,18 @@ function logoFromFile(file){
     img.src = u;
   });
 }
-$('#vd-logo-file').onchange = async ev => {
+if ($('#vd-logo-file')) $('#vd-logo-file').onchange = async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
   try { vdLogo = await logoFromFile(f); updateVdLogoPreviews(); msg('Logo 1 ausgewählt. Zum Übernehmen unten auf „Speichern“ tippen.'); }
   catch(e){ msg(e.message); }
 };
-$('#vd-logo-reset').onclick = () => { vdLogo = ''; updateVdLogoPreviews(); msg('Standardlogo für Logo 1 gewählt. Zum Übernehmen unten auf „Speichern“ tippen.'); };
-$('#vd-logo2-file').onchange = async ev => {
+if ($('#vd-logo-reset')) $('#vd-logo-reset').onclick = () => { vdLogo = ''; updateVdLogoPreviews(); msg('Standardlogo für Logo 1 gewählt. Zum Übernehmen unten auf „Speichern“ tippen.'); };
+if ($('#vd-logo2-file')) $('#vd-logo2-file').onchange = async ev => {
   const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
   try { vdLogo2 = await logoFromFile(f); updateVdLogoPreviews(); msg('Logo 2 ausgewählt. Zum Übernehmen unten auf „Speichern“ tippen.'); }
   catch(e){ msg(e.message); }
 };
-$('#vd-logo2-reset').onclick = () => { vdLogo2 = ''; updateVdLogoPreviews(); msg('Logo 2 zurückgesetzt (nutzt Logo 1). Zum Übernehmen unten auf „Speichern“ tippen.'); };
+if ($('#vd-logo2-reset')) $('#vd-logo2-reset').onclick = () => { vdLogo2 = ''; updateVdLogoPreviews(); msg('Logo 2 zurückgesetzt (nutzt Logo 1). Zum Übernehmen unten auf „Speichern“ tippen.'); };
 
 function zbCheck(){
   const pr = zbProfile(cur(), bookKey(cur()));
@@ -2974,31 +3075,8 @@ function openZb(e){
   $('#dlgZb').showModal();
 }
 
-function openZbDirect(){
-  zbEntry = null;
-  zbIsDirect = true;
-  const b = cur(), pref = bookKey(b);
-  if (!zbOn(b) || !canZbBook(b)) return;
-  $('#zb-aussteller').textContent = 'Aussteller: ' + zbProfile(b, pref).name + ' (' + VEREIN[pref] + ')';
-  $('#zb-konto-wrap').hidden = false;
-  setRadio('zbacc', acc === 'giro' ? 'giro' : 'kasse');
-  $('#zb-desc').value = '';
-  setRadio('zbverz', 'nein'); $('#zb-mb').checked = true;
-  for (const id of ['zb-anrede', 'zb-name', 'zb-zusatz', 'zb-str', 'zb-ort']) $('#' + id).value = '';
-  $('#zb-betrag').value = '';
-  $('#zb-betrag').readOnly = false;
-  $('#zb-tag').value = today();
-  $('#zb-tag').readOnly = false;
-  $('#zb-mode-hint').textContent = 'Beim Erstellen wird automatisch eine erledigte Einnahme im Kassenbuch angelegt und das PDF als Beleg angehängt.';
-  $('#zb-ortsig').value = zbProfile(b, pref).ortSig;
-  $('#zb-datum').value = today();
-  document.querySelectorAll('.smsg').forEach(x => { x.textContent = ''; });
-  zbCheck();
-  $('#dlgZb').showModal();
-}
-
-$('#zb-datum').addEventListener('input', zbCheck);
-$('#zb-cancel').onclick = () => $('#dlgZb').close();
+if ($('#zb-datum')) $('#zb-datum').addEventListener('input', zbCheck);
+if ($('#zb-cancel')) $('#zb-cancel').onclick = () => $('#dlgZb').close();
 
 $('#zb-open').onclick = async () => {
   const b = cur();
@@ -3015,7 +3093,7 @@ $('#zb-open').onclick = async () => {
   } catch(err){ alert('Das Doppel konnte nicht erstellt werden: ' + err.message); }
 };
 
-$('#zb-go').onclick = async () => {
+if ($('#zb-go')) $('#zb-go').onclick = async () => {
   const b = cur();
   if (!canZbBook(b)) return;
   if (!zbIsDirect && !zbEntry) return;
@@ -3048,7 +3126,7 @@ $('#zb-go').onclick = async () => {
     z.fileKey = fkey;
 
     if (zbIsDirect){
-      const desc = $('#zb-desc').value.trim() || ('Spende ' + name);
+      const desc = $('#zb-desc').value.trim() || ('Spende ' + (z.nr ? '(' + z.nr + ')' : ''));
       const ne = {
         id: uid(),
         type: 'in',
@@ -3056,6 +3134,7 @@ $('#zb-go').onclick = async () => {
         status: 'done',
         date: tag,
         amount: betrag,
+        name: name,
         text: desc,
         belege: [{key:fkey, fileId:null, type:'pdf', name:'Zuwendungsbestätigung ' + z.nr}],
         zb: z,
@@ -3340,7 +3419,8 @@ $('#re-go').onclick = async () => {
       status: 'open',
       date,
       amount: totals.gross,
-      text: 'Rechnung ' + nr + ' – ' + name,
+      name: name,
+      text: 'Rechnung ' + nr,
       belege: [{key:fkey, fileId:null, type:'pdf', name:'Rechnung ' + nr}],
       re: reData,
       deleted: false,
